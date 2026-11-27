@@ -112,7 +112,7 @@ st.markdown(
 LOCAL_DATA_PATH = "data/wedding_data.json"
 DEFAULT_TEMPLATE = (
     "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the "
-    "wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
+    "wedding with us in Rajgir. Please check out the schedule and confirm your arrival and transit here: {invite_link}"
 )
 
 
@@ -450,9 +450,27 @@ if mode == "guest":
         )
 
         st.markdown("---")
-        st.markdown("##### 🗓️ Arrival Details & Joining Location")
+        st.markdown("##### ✈️🚆 Arrival Transit Hub & Schedule")
 
-        c_date, c_time = st.columns([1.5, 1])
+        c_hub, c_date = st.columns(2)
+        with c_hub:
+            hub_options = [
+                "✈️ Patna Airport (Jay Prakash Narayan Airport - PAT)",
+                "✈️ Gaya Airport (GAY)",
+                "🚆 Rajgir Railway Station (RGD)",
+                "🚆 Patna Junction / Bakhtiyarpur Station",
+                "🚗 Direct by Road / Car to Rajgir",
+                "🏡 Groom's Residence in Bhagalpur first",
+            ]
+            saved_hub = matched_guest.get("transit_hub", "") if matched_guest else ""
+            default_hub_idx = 0
+            for i, h in enumerate(hub_options):
+                if saved_hub and (saved_hub in h or h.startswith(saved_hub)):
+                    default_hub_idx = i
+                    break
+
+            transit_hub_sel = st.selectbox("Where will you arrive / Transit Hub? *", hub_options, index=default_hub_idx)
+
         with c_date:
             date_options = [
                 "30 November (Early Arrival)",
@@ -470,6 +488,8 @@ if mode == "guest":
 
             arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx)
 
+        # Dynamic Expected Time and Transit details
+        c_time, c_pickup, c_count = st.columns([1.2, 1.2, 1])
         with c_time:
             default_t = time(12, 0)
             if matched_guest and matched_guest.get("arrival_time"):
@@ -479,32 +499,18 @@ if mode == "guest":
                     pass
             arrival_time_val = st.time_input("Expected Arrival Time ⏰", value=default_t)
 
-        st.markdown("<br>", unsafe_allow_html=True)
-
-        c_dest, c_count = st.columns([1.5, 1])
-        with c_dest:
-            destination_options = [
-                "🏨 Directly at Rajgir (Hotel / Wedding Venue) — Most Guests",
-                "🏡 Groom's House in Bhagalpur (Coming home first, then traveling to Rajgir)",
-            ]
-            dest_saved = matched_guest.get("destination", "") if matched_guest else ""
-            dest_idx = 1 if "Bhagalpur" in dest_saved else 0
-            destination_sel = st.radio("Where will you be joining us first? *", destination_options, index=dest_idx)
-
-            if "Rajgir" in destination_sel:
-                rooms_needed = st.number_input(
-                    "Hotel Rooms Needed in Rajgir",
-                    min_value=0,
-                    max_value=5,
-                    value=int(matched_guest.get("rooms_needed") or 1) if matched_guest else 1,
-                    help="How many hotel rooms should we arrange for your stay in Rajgir?",
-                )
-            else:
-                rooms_needed = 0
+        with c_pickup:
+            saved_pick = matched_guest.get("pickup_coordination", "No, managing on my own") if matched_guest else "No, managing on my own"
+            pick_idx = 0 if "Yes" in saved_pick else 1
+            pickup_coord = st.radio(
+                "Need Pickup / Cab Coordination?",
+                ["Yes, please coordinate pickup", "No, managing on my own"],
+                index=pick_idx,
+            )
 
         with c_count:
             guest_count = st.number_input(
-                "Total People Arriving (Including you)",
+                "Total People Arriving",
                 min_value=1,
                 max_value=10,
                 value=int(matched_guest.get("guest_count") or 1) if matched_guest else 1,
@@ -512,16 +518,16 @@ if mode == "guest":
 
         f_note1, f_note2 = st.columns(2)
         with f_note1:
-            travel_note = st.text_input(
-                "Arrival Mode / Travel Note (Optional)",
-                value=matched_guest.get("travel_note", "") if matched_guest else "",
-                placeholder="e.g. Coming by train / Car / Bus",
+            travel_mode_detail = st.text_input(
+                "Flight / Train # or Travel Note (Optional)",
+                value=matched_guest.get("travel_mode_detail", "") if matched_guest else "",
+                placeholder="e.g. 6E-212 / Vande Bharat / Driving by self",
             )
         with f_note2:
-            special_demand = st.text_input(
-                "Any special request or demand for the Groom? 🎁 (Optional)",
-                value=matched_guest.get("special_demand", "") if matched_guest else "",
-                placeholder="e.g. Song request for DJ / drink preference / room request",
+            groom_demand = st.text_input(
+                "Wishes & Fun Demand for the Groom 🎁 (Optional)",
+                value=matched_guest.get("groom_demand", "") if matched_guest else "",
+                placeholder="e.g. Specific DJ song / drink preference / excited to dance!",
             )
 
         submitted = st.form_submit_button("Submit My RSVP", type="primary", use_container_width=True)
@@ -533,7 +539,9 @@ if mode == "guest":
             else:
                 is_yes = attending_choice.startswith("Yes")
                 time_str = arrival_time_val.strftime("%I:%M %p") if arrival_time_val else "12:00 PM"
-                first_dest = "Rajgir Hotel" if "Rajgir" in destination_sel else "Bhagalpur House"
+
+                # Shorten hub name for clean display
+                clean_hub = transit_hub_sel.split("(")[0].strip()
 
                 target_guest = None
                 for g in db["guests"]:
@@ -556,12 +564,12 @@ if mode == "guest":
                         "phone": cleaned_p,
                         "attending": "yes" if is_yes else "no",
                         "guest_count": int(guest_count) if is_yes else 0,
+                        "transit_hub": clean_hub if is_yes else "",
                         "arrival_date": arrival_date_sel if is_yes else "",
                         "arrival_time": time_str if is_yes else "",
-                        "destination": first_dest if is_yes else "",
-                        "rooms_needed": int(rooms_needed) if (is_yes and first_dest == "Rajgir Hotel") else 0,
-                        "travel_note": travel_note.strip() if is_yes else "",
-                        "special_demand": special_demand.strip() if is_yes else "",
+                        "pickup_coordination": pickup_coord if is_yes else "",
+                        "travel_mode_detail": travel_mode_detail.strip() if is_yes else "",
+                        "groom_demand": groom_demand.strip() if is_yes else "",
                         "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
                     }
                 )
@@ -571,7 +579,7 @@ if mode == "guest":
                 if is_yes:
                     st.balloons()
                     st.info(
-                        f"📍 Location noted: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
+                        f"📍 Arrival noted at **{target_guest['transit_hub']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
                     )
 
 
@@ -618,8 +626,12 @@ else:
     declined = [g for g in db["guests"] if g.get("attending") == "no"]
     pending = [g for g in db["guests"] if not g.get("attending")]
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
-    hotel_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("destination") == "Rajgir Hotel")
-    bhagalpur_first = sum(1 for g in confirmed if g.get("destination") == "Bhagalpur House")
+    
+    # Hub categorizations
+    airport_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Airport", "PAT", "GAY"]))
+    station_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Station", "RGD", "Junction"]))
+    road_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Road", "Car", "Bhagalpur"]))
+    pickup_needed = sum(1 for g in confirmed if "Yes" in g.get("pickup_coordination", ""))
 
     m1, m2, m3, m4 = st.columns(4)
     with m1:
@@ -636,8 +648,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#B45309;">{hotel_rooms}</div>
-              <div class="admin-kpi-label">🏨 Hotel Rooms in Rajgir</div>
+              <div class="admin-kpi-val" style="color:#2563EB;">{airport_arrivals}</div>
+              <div class="admin-kpi-label">✈️ Airport Arrivals (Patna/Gaya)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -646,8 +658,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#7C1D30;">{bhagalpur_first}</div>
-              <div class="admin-kpi-label">🏡 Coming to Bhagalpur First</div>
+              <div class="admin-kpi-val" style="color:#B45309;">{station_arrivals}</div>
+              <div class="admin-kpi-label">🚆 Station Arrivals (Rajgir/Patna)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -656,8 +668,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#475569;">{len(pending)}</div>
-              <div class="admin-kpi-label">⏳ Pending Out of {len(db['guests'])} Guests</div>
+              <div class="admin-kpi-val" style="color:#7C1D30;">{pickup_needed}</div>
+              <div class="admin-kpi-label">🚕 Pickup Coordination Needed</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -679,17 +691,17 @@ else:
                 status_str = "✅ Confirmed" if g.get("attending") == "yes" else ("❌ Cannot Come" if g.get("attending") == "no" else "⏳ Pending")
                 rows.append(
                     {
-                        "Name": g.get("full_name", ""),
-                        "Phone": g.get("phone", ""),
+                        "Guest Name": g.get("full_name", ""),
+                        "Mobile": g.get("phone", ""),
                         "RSVP Status": status_str,
                         "Headcount": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
-                        "First Joining Point": g.get("destination", ""),
+                        "Transit Hub / Station": g.get("transit_hub", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
-                        "Rajgir Rooms Needed": g.get("rooms_needed", 0),
-                        "Travel Mode": g.get("travel_note", ""),
-                        "Special Demand / Request": g.get("special_demand", ""),
-                        "Response Time": g.get("submitted_at", "Not yet responded"),
+                        "Pickup Coordination": g.get("pickup_coordination", ""),
+                        "Flight/Train/Note": g.get("travel_mode_detail", ""),
+                        "Demand / Wishes for Groom": g.get("groom_demand", ""),
+                        "Submitted At": g.get("submitted_at", "Not yet responded"),
                     }
                 )
             df = pd.DataFrame(rows)
@@ -803,12 +815,12 @@ else:
                                     "wa_sent": False,
                                     "attending": None,
                                     "guest_count": 1,
+                                    "transit_hub": "",
                                     "arrival_date": "",
                                     "arrival_time": "",
-                                    "destination": "",
-                                    "rooms_needed": 0,
-                                    "travel_note": "",
-                                    "special_demand": "",
+                                    "pickup_coordination": "",
+                                    "travel_mode_detail": "",
+                                    "groom_demand": "",
                                     "submitted_at": "",
                                 }
                             )
