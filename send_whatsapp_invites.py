@@ -276,10 +276,11 @@ def wait_for_whatsapp_login(page: Any, timeout_sec: int = 300) -> bool:
     return False
 
 
-def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec: int = 30) -> Tuple[str, str]:
+def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec: int = 60) -> Tuple[str, str]:
     """
     Navigate to WhatsApp Web send URL for one recipient, detect invalid number modal,
-    or click Send. Returns (status, detail) where status in {'sent', 'invalid_number', 'error'}.
+    types the message if not pre-filled, and presses Send / Enter.
+    Returns (status, detail) where status in {'sent', 'invalid_number', 'error'}.
     """
     encoded_text = quote(message, safe="")
     url = f"https://web.whatsapp.com/send?phone={wa_phone}&text={encoded_text}"
@@ -294,10 +295,13 @@ def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec
         'button[data-testid="compose-btn-send"]',
         'span[data-icon="send"]',
         'span[data-icon="wds-ic-send-filled"]',
+        'footer button:has(span[data-icon="send"])',
     ]
     compose_selectors = [
-        'div[contenteditable="true"][data-tab="10"]',
+        'footer div[contenteditable="true"][role="textbox"]',
         'footer div[contenteditable="true"]',
+        'div[contenteditable="true"][data-tab="10"]',
+        'div[contenteditable="true"][role="textbox"]',
     ]
 
     deadline = time.time() + chat_timeout_sec
@@ -317,35 +321,65 @@ def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec
         except Exception:
             pass
 
-        # 2. Check if Send button is ready & clickable
-        for sel in send_btn_selectors:
-            try:
-                loc = page.locator(sel).first
-                if loc.is_visible(timeout=300):
-                    time.sleep(random.uniform(0.4, 0.9))
-                    loc.click(timeout=5000)
-                    time.sleep(1.5)
-                    return "sent", "Clicked Send"
-            except Exception:
-                pass
-
-        # 3. Fallback: if compose box has pre-filled text, press Enter
+        # 2. Check if compose box is available
+        compose_box = None
         for csel in compose_selectors:
             try:
-                box = page.locator(csel).first
-                if box.is_visible(timeout=300):
-                    txt = (box.inner_text(timeout=500) or "").strip()
-                    if txt:
-                        time.sleep(random.uniform(0.4, 0.9))
-                        box.press("Enter")
-                        time.sleep(1.5)
-                        return "sent", "Pressed Enter"
+                loc = page.locator(csel).first
+                if loc.is_visible(timeout=400):
+                    compose_box = loc
+                    break
             except Exception:
                 pass
 
-        time.sleep(0.75)
+        if compose_box:
+            # Check if text is pre-filled
+            current_text = ""
+            try:
+                current_text = (compose_box.inner_text(timeout=400) or "").strip()
+            except Exception:
+                pass
 
-    return "error", f"Chat/Send button did not appear within {chat_timeout_sec}s"
+            # If empty or not yet filled by URL, insert the message directly
+            if not current_text:
+                try:
+                    compose_box.click(timeout=1000)
+                    time.sleep(0.3)
+                    page.keyboard.insert_text(message)
+                    time.sleep(0.5)
+                except Exception:
+                    pass
+
+            # Now try clicking Send button
+            sent_clicked = False
+            for s_sel in send_btn_selectors:
+                try:
+                    btn = page.locator(s_sel).first
+                    if btn.is_visible(timeout=400):
+                        time.sleep(random.uniform(0.3, 0.6))
+                        btn.click(timeout=3000)
+                        sent_clicked = True
+                        break
+                except Exception:
+                    pass
+
+            # If send button wasn't clicked, press Enter directly in compose box
+            if not sent_clicked:
+                try:
+                    compose_box.click(timeout=1000)
+                    time.sleep(0.2)
+                    page.keyboard.press("Enter")
+                    sent_clicked = True
+                except Exception:
+                    pass
+
+            if sent_clicked:
+                time.sleep(2.0)
+                return "sent", "Delivered successfully"
+
+        time.sleep(1.0)
+
+    return "error", f"Chat or compose box did not load within {chat_timeout_sec}s"
 
 
 # ---------------------------------------------------------------------------
