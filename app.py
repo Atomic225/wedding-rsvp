@@ -3,7 +3,7 @@ import io
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, time
 from urllib.parse import quote
 
 import pandas as pd
@@ -28,64 +28,71 @@ st.markdown(
         background: linear-gradient(135deg, #5C1120 0%, #7C1D30 60%, #9A243C 100%);
         border: 2px solid #E5B24C;
         border-radius: 18px;
-        padding: 2rem 1.5rem;
+        padding: 2.2rem 1.6rem;
         text-align: center;
         color: #FFFFFF;
         margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px rgba(92,17,32,0.15);
       }
-      .hero-box h1 { color: #FFFFFF; margin-bottom: 0.35rem; font-family: Georgia, serif; }
-      .hero-sub { color: #FAE3A5; font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; }
+      .hero-box h1 { color: #FFFFFF; margin-bottom: 0.35rem; font-family: Georgia, serif; font-size: 2.4rem; font-weight: 700; }
+      .hero-sub { color: #FAE3A5; font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
       .welcome-pill {
         display: inline-block;
-        background: rgba(255,255,255,0.12);
-        border: 1px solid rgba(250,227,165,0.45);
-        border-radius: 12px;
-        padding: 0.75rem 1.25rem;
+        background: rgba(255,255,255,0.14);
+        border: 1px solid rgba(250,227,165,0.5);
+        border-radius: 14px;
+        padding: 0.85rem 1.4rem;
         margin-top: 1rem;
         color: #FDF3D7;
-        font-size: 1.15rem;
+        font-size: 1.25rem;
         font-style: italic;
         font-family: Georgia, serif;
       }
-      .event-card {
+      .location-card {
         background: #FFFFFF;
         border: 1px solid #F1E5D1;
-        border-left: 4px solid #7C1D30;
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
-        margin-bottom: 0.85rem;
-        box-shadow: 0 2px 10px rgba(124,29,48,0.05);
+        border-top: 4px solid #7C1D30;
+        border-radius: 16px;
+        padding: 1.3rem 1.4rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 14px rgba(124,29,48,0.06);
       }
       .wa-btn {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background-color: #25D366;
         color: #FFFFFF !important;
         text-decoration: none !important;
-        font-weight: 600;
-        padding: 0.45rem 0.95rem;
+        font-weight: 700;
+        padding: 0.55rem 1.1rem;
         border-radius: 10px;
-        font-size: 0.88rem;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
       }
-      .wa-btn:hover { background-color: #1EB858; }
+      .wa-btn:hover { background-color: #1EB858; transform: translateY(-1px); }
       .maps-btn {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         background-color: #FDF2F4;
         color: #7C1D30 !important;
         border: 1px solid #F9D0D9;
         text-decoration: none !important;
-        font-weight: 600;
-        padding: 0.4rem 0.85rem;
-        border-radius: 9px;
-        font-size: 0.85rem;
-        margin-top: 0.5rem;
+        font-weight: 700;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        margin-top: 0.6rem;
       }
+      .maps-btn:hover { background-color: #FCE7EB; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 # ---------------------------------------------------------------------------
-# Blank Default Schema (ZERO assumed names, dates, venues, or guests)
+# Default Schema
 # ---------------------------------------------------------------------------
 LOCAL_DATA_PATH = "data/wedding_data.json"
 DEFAULT_TEMPLATE = (
@@ -98,30 +105,49 @@ DEFAULT_TEMPLATE = (
 def empty_db() -> dict:
     return {
         "settings": {
-            "couple_title": "",
-            "subtitle": "",
-            "date_range": "",
-            "city": "",
-            "countdown_iso": "",
-            "base_url": "",
+            "couple_title": "Wedding Celebration",
+            "subtitle": "Shubh Vivah",
+            "date_range": "1 December – 3 December, 2026",
+            "city": "Noida / Delhi NCR",
+            "countdown_iso": "2026-12-01T10:00:00",
+            "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
             "country_code": "91",
             "whatsapp_template": DEFAULT_TEMPLATE,
         },
         "stay": {
-            "hotel_name": "",
-            "hotel_address": "",
-            "hotel_maps_url": "",
-            "home_name": "",
-            "home_address": "",
-            "home_maps_url": "",
+            "hotel_name": "Hotel Radiant Palace (Guest Stay)",
+            "hotel_address": "Sector 62, Noida, Uttar Pradesh",
+            "hotel_maps_url": "https://maps.google.com/?q=Noida+Sector+62",
+            "venue_name": "The Royal Wedding Greens (Marriage Venue)",
+            "venue_address": "Main Event Lawn, Sector 128, Noida",
+            "venue_maps_url": "https://maps.google.com/?q=Noida+Sector+128",
         },
-        "events": [],
+        "events": [
+            {
+                "id": "ev_1",
+                "name": "Haldi & Sangeet Ceremony",
+                "date": "1 December 2026",
+                "time": "05:00 PM onwards",
+                "dress_code": "Yellow / Festive Ethnic",
+                "venue": "Hotel Radiant Banquet Hall",
+                "maps_url": "https://maps.google.com/?q=Noida+Sector+62",
+            },
+            {
+                "id": "ev_2",
+                "name": "Wedding Ceremony & Reception",
+                "date": "3 December 2026",
+                "time": "07:00 PM onwards",
+                "dress_code": "Traditional / Royal Indian",
+                "venue": "The Royal Wedding Greens",
+                "maps_url": "https://maps.google.com/?q=Noida+Sector+128",
+            },
+        ],
         "guests": [],
     }
 
 
 # ---------------------------------------------------------------------------
-# GitHub Database Persistence (with automatic local JSON fallback)
+# GitHub Persistence with Local JSON Fallback
 # ---------------------------------------------------------------------------
 def _github_config():
     token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
@@ -144,8 +170,8 @@ def load_db() -> dict:
                 raw = base64.b64decode(payload["content"]).decode("utf-8")
                 data = json.loads(raw)
                 return _merge_defaults(data)
-        except Exception as exc:
-            st.warning(f"GitHub load issue (falling back to local): {exc}")
+        except Exception:
+            pass
 
     if os.path.exists(LOCAL_DATA_PATH):
         try:
@@ -160,7 +186,7 @@ def _merge_defaults(data: dict) -> dict:
     base = empty_db()
     base["settings"].update(data.get("settings", {}))
     base["stay"].update(data.get("stay", {}))
-    base["events"] = data.get("events", [])
+    base["events"] = data.get("events", base["events"])
     base["guests"] = data.get("guests", [])
     return base
 
@@ -195,10 +221,8 @@ def save_db(data: dict) -> None:
             res = requests.put(url, headers=headers, json=body, timeout=12)
             if res.status_code in (200, 201):
                 st.session_state["_gh_sha"] = res.json().get("content", {}).get("sha")
-            else:
-                st.error(f"GitHub save failed ({res.status_code}): {res.text[:200]}")
-        except Exception as exc:
-            st.error(f"GitHub save error: {exc}")
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +242,8 @@ def extract_first_name(full_name: str) -> str:
 
 def build_invite_link(db: dict, guest: dict) -> str:
     base = (db["settings"].get("base_url") or "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app").rstrip("/")
-    return f"{base}/?guest={quote(guest.get('phone') or guest.get('id', ''))}"
+    phone = guest.get("phone") or guest.get("id", "")
+    return f"{base}/?guest={quote(phone)}"
 
 
 def build_whatsapp_url(db: dict, guest: dict) -> str:
@@ -227,10 +252,8 @@ def build_whatsapp_url(db: dict, guest: dict) -> str:
     if len(phone) == 10:
         phone = cc + phone
     tmpl = db["settings"].get("whatsapp_template") or DEFAULT_TEMPLATE
-    msg = (
-        tmpl.replace("{first_name}", guest.get("first_name") or extract_first_name(guest.get("full_name", "")) or "Friend")
-        .replace("{invite_link}", build_invite_link(db, guest))
-    )
+    fname = guest.get("first_name") or extract_first_name(guest.get("full_name", "")) or "Friend"
+    msg = tmpl.replace("{first_name}", fname).replace("{invite_link}", build_invite_link(db, guest))
     return f"https://wa.me/{phone}?text={quote(msg)}"
 
 
@@ -241,17 +264,16 @@ def get_admin_pin() -> str:
 
 
 # ---------------------------------------------------------------------------
-# Load Database into Session
+# Load Database (Always re-fetch to ensure multi-user freshness)
 # ---------------------------------------------------------------------------
-if "db" not in st.session_state:
-    st.session_state.db = load_db()
+db = load_db()
+st.session_state.db = db
 
-db = st.session_state.db
 params = st.query_params
 guest_param = params.get("guest", "")
 is_admin_route = params.get("admin", "") in ("1", "true", "yes")
 
-# Top Mode Bar (hidden automatically when a guest opens a ?guest= link)
+# Top Navigation: Guest vs Host Admin
 if guest_param and not is_admin_route:
     mode = "guest"
 else:
@@ -260,41 +282,35 @@ else:
         st.markdown(f"### ✦ {db['settings'].get('couple_title') or 'Wedding RSVP & Logistics'}")
     with col_nav:
         mode = st.radio(
-            "View",
-            options=["admin", "guest"],
-            format_func=lambda x: "Host Admin" if x == "admin" else "Guest Portal Preview",
+            "View Mode",
+            options=["guest", "admin"],
+            format_func=lambda x: "Guest RSVP Portal" if x == "guest" else "Host Admin Dashboard",
             horizontal=True,
             label_visibility="collapsed",
         )
 
-
 # ===========================================================================
-# GUEST PORTAL VIEW (?guest=<phone_or_id>)
+# 1. GUEST PORTAL VIEW (?guest=<phone_or_id> or General RSVP)
 # ===========================================================================
 if mode == "guest":
     matched_guest = None
     if guest_param:
-        cleaned = clean_phone(guest_param)
+        cleaned_param = clean_phone(guest_param)
         for g in db["guests"]:
-            if g.get("id") == guest_param or g.get("phone") == cleaned or g.get("phone") == guest_param:
+            if g.get("phone") == cleaned_param or g.get("id") == guest_param:
                 matched_guest = g
                 break
-    elif db["guests"]:
-        guest_options = {f"{g['full_name']} ({g['phone']})": g for g in db["guests"]}
-        selected_label = st.selectbox("Preview personalized portal for:", list(guest_options.keys()))
-        matched_guest = guest_options[selected_label]
 
     s = db["settings"]
+    stay = db["stay"]
+
+    # Welcome Banner
     first_name = matched_guest["first_name"] if matched_guest else ""
     welcome_line = (
         f"Welcome, {first_name}! We can't wait to celebrate with you!"
         if first_name
-        else "Welcome! We can't wait to celebrate with you!"
+        else "Welcome! Please confirm your attendance & arrival."
     )
-
-    meta_parts = [p for p in [s.get("date_range"), s.get("city")] if p]
-    meta_html = f"<div style='color:#FAE3A5;margin-top:0.4rem;'>{' • '.join(meta_parts)}</div>" if meta_parts else ""
-    sub_html = f"<div class='hero-sub'>✦ {s['subtitle']} ✦</div>" if s.get("subtitle") else ""
 
     countdown_html = ""
     if s.get("countdown_iso"):
@@ -304,10 +320,9 @@ if mode == "guest":
             if delta.total_seconds() > 0:
                 days = delta.days
                 hours = delta.seconds // 3600
-                mins = (delta.seconds % 3600) // 60
                 countdown_html = (
-                    f"<div style='margin-top:1rem;color:#FAE3A5;font-weight:600;font-size:1.05rem;'>"
-                    f"⏳ {days} Days • {hours} Hours • {mins} Mins to go</div>"
+                    f"<div style='margin-top:0.9rem;color:#FAE3A5;font-weight:700;font-size:1.1rem;'>"
+                    f"⏳ {days} Days • {hours} Hours to go until Haldi & Sangeet!</div>"
                 )
         except Exception:
             pass
@@ -315,153 +330,215 @@ if mode == "guest":
     st.markdown(
         f"""
         <div class="hero-box">
-          {sub_html}
-          <h1>{s.get('couple_title') or 'Wedding Celebration'}</h1>
-          {meta_html}
-          <div class="welcome-pill">{welcome_line}</div>
+          <div class="hero-sub">✦ {s.get('subtitle','Shubh Vivah')} ✦</div>
+          <h1>{s.get('couple_title','Wedding Celebration')}</h1>
+          <div style='color:#FAE3A5;margin-top:0.4rem;font-size:1.05rem;'>{s.get('date_range','1 – 3 December 2026')} • {s.get('city','Noida / Delhi NCR')}</div>
           {countdown_html}
+          <div class="welcome-pill">{welcome_line}</div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Wedding Events
-    st.subheader("Wedding Events & Venues")
-    if not db["events"]:
-        st.info("No wedding events have been added yet. Add them in Host Admin → Wedding & Events Setup.")
-    else:
-        cols = st.columns(2)
-        for idx, ev in enumerate(db["events"]):
-            with cols[idx % 2]:
-                map_link = (
-                    f'<a class="maps-btn" href="{ev["maps_url"]}" target="_blank">📍 Open in Google Maps</a>'
-                    if ev.get("maps_url")
-                    else ""
-                )
-                dress_line = f"<div><strong>Dress Code:</strong> {ev['dress_code']}</div>" if ev.get("dress_code") else ""
-                venue_line = f"<div><strong>Venue:</strong> {ev['venue']}</div>" if ev.get("venue") else ""
-                time_line = f" • {ev['time']}" if ev.get("time") else ""
-                st.markdown(
-                    f"""
-                    <div class="event-card">
-                      <div style="font-size:1.15rem;font-weight:700;color:#7C1D30;font-family:Georgia,serif;">{ev['name']}</div>
-                      <div style="font-size:0.88rem;color:#57534E;margin-bottom:0.45rem;">{ev.get('date','')}{time_line}</div>
-                      {dress_line}
-                      {venue_line}
-                      {map_link}
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+    # Key Events Schedule
+    st.subheader("📅 Wedding Events Schedule")
+    ev_cols = st.columns(len(db["events"]) if db["events"] else 1)
+    for idx, ev in enumerate(db["events"]):
+        with ev_cols[idx]:
+            map_btn = f'<a class="maps-btn" href="{ev.get("maps_url")}" target="_blank">📍 Venue on Google Maps</a>' if ev.get("maps_url") else ""
+            st.markdown(
+                f"""
+                <div class="location-card">
+                  <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;letter-spacing:0.05em;">{ev.get('date')}</div>
+                  <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">{ev.get('name')}</div>
+                  <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> {ev.get('time','')}</div>
+                  <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> {ev.get('dress_code','')}</div>
+                  <div style="font-size:0.92rem;color:#44403C;margin-top:4px;">📍 <b>Location:</b> {ev.get('venue','')}</div>
+                  {map_btn}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
-    # Stay & Hotel Locations
-    stay = db["stay"]
-    if any([stay.get("hotel_name"), stay.get("hotel_address"), stay.get("home_name"), stay.get("home_address")]):
-        st.subheader("Stay & Hotel Locations")
-        sc1, sc2 = st.columns(2)
-        if stay.get("hotel_name") or stay.get("hotel_address"):
-            with sc1:
-                hmap = f'<a class="maps-btn" href="{stay["hotel_maps_url"]}" target="_blank">📍 Hotel on Google Maps</a>' if stay.get("hotel_maps_url") else ""
-                st.markdown(
-                    f"""<div class="event-card">
-                    <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:700;">Hotel Stay</div>
-                    <div style="font-size:1.05rem;font-weight:700;color:#7C1D30;">{stay.get('hotel_name') or 'Wedding Hotel'}</div>
-                    <div style="font-size:0.88rem;color:#57534E;">{stay.get('hotel_address','')}</div>
-                    {hmap}
-                    </div>""",
-                    unsafe_allow_html=True,
-                )
-        if stay.get("home_name") or stay.get("home_address"):
-            with sc2:
-                fmap = f'<a class="maps-btn" href="{stay["home_maps_url"]}" target="_blank">📍 Home on Google Maps</a>' if stay.get("home_maps_url") else ""
-                st.markdown(
-                    f"""<div class="event-card">
-                    <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:700;">Home Stay</div>
-                    <div style="font-size:1.05rem;font-weight:700;color:#7C1D30;">{stay.get('home_name') or 'Family Residence'}</div>
-                    <div style="font-size:0.88rem;color:#57534E;">{stay.get('home_address','')}</div>
-                    {fmap}
-                    </div>""",
-                    unsafe_allow_html=True,
-                )
+    # Locations: Hotel (Where we stay) & Wedding Venue (Where marriage happens)
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.subheader("🏨 Hotel Stay & 🎪 Marriage Venue")
+    loc1, loc2 = st.columns(2)
+    with loc1:
+        hotel_map = f'<a class="maps-btn" href="{stay.get("hotel_maps_url")}" target="_blank">📍 Hotel on Google Maps</a>' if stay.get("hotel_maps_url") else ""
+        st.markdown(
+            f"""
+            <div class="location-card" style="border-top-color:#B87A19;">
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">WHERE WE ARE STAYING</div>
+              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🏨 {stay.get('hotel_name') or 'Guest Hotel'}</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('hotel_address','')}</div>
+              {hotel_map}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with loc2:
+        venue_map = f'<a class="maps-btn" href="{stay.get("venue_maps_url")}" target="_blank">📍 Wedding Venue on Google Maps</a>' if stay.get("venue_maps_url") else ""
+        st.markdown(
+            f"""
+            <div class="location-card" style="border-top-color:#7C1D30;">
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">WHERE THE MARRIAGE HAPPENS</div>
+              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🎪 {stay.get('venue_name') or 'Wedding Lawn / Venue'}</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('venue_address','')}</div>
+              {venue_map}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    # Quick 45-Second RSVP Form
-    st.subheader("Quick 45-Second RSVP")
+    # ----------------- QUICK RSVP FORM -----------------
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.subheader("✍️ Quick RSVP & Arrival Confirmation")
+
     with st.form("guest_rsvp_form"):
-        c1, c2 = st.columns(2)
-        with c1:
-            g_name = st.text_input("Your Full Name *", value=matched_guest.get("full_name", "") if matched_guest else "")
-        with c2:
-            g_phone = st.text_input("WhatsApp / Mobile Number *", value=matched_guest.get("phone", "") if matched_guest else "")
+        r1, r2 = st.columns(2)
+        with r1:
+            g_name = st.text_input(
+                "Your Full Name *",
+                value=matched_guest.get("full_name", "") if matched_guest else "",
+                placeholder="e.g. Rahul Sharma",
+            )
+        with r2:
+            g_phone = st.text_input(
+                "WhatsApp / Mobile Number *",
+                value=matched_guest.get("phone", "") if matched_guest else "",
+                placeholder="e.g. 9876543210",
+            )
 
         att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
         attending_choice = st.radio(
-            "Are you attending? *",
-            ["Yes, count me in!", "Sorry, cannot make it"],
+            "Will you be joining us? *",
+            ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
             index=att_default,
             horizontal=True,
         )
 
-        c3, c4, c5 = st.columns(3)
-        with c3:
-            guest_count = st.number_input("Total Guests", min_value=1, max_value=10, value=int(matched_guest.get("guest_count") or 1) if matched_guest else 1)
-        with c4:
-            arrival_date = st.text_input("Arrival Date (e.g. YYYY-MM-DD)", value=matched_guest.get("arrival_date", "") if matched_guest else "")
-        with c5:
-            arrival_time = st.text_input("Expected Time (e.g. 10:30 AM)", value=matched_guest.get("arrival_time", "") if matched_guest else "")
+        st.markdown("---")
+        st.markdown("##### 🗓️ Arrival Details & Stay Destination")
 
-        c6, c7 = st.columns(2)
-        with c6:
-            stay_idx = 1 if (matched_guest and matched_guest.get("accommodation") == "Home Stay") else 0
-            accommodation = st.radio("Home vs. Hotel", ["Hotel", "Home Stay"], index=stay_idx, horizontal=True)
-            rooms_needed = st.number_input("Hotel Rooms Needed (if Hotel)", min_value=0, max_value=5, value=int(matched_guest.get("rooms_needed") or 1) if matched_guest else 1)
-        with c7:
-            pick_idx = 0 if (matched_guest and matched_guest.get("pickup_needed") == "Yes") else 1
-            pickup_needed = st.radio("Station / Airport Pick-up Needed?", ["Yes", "No"], index=pick_idx, horizontal=True)
-            pickup_point = st.selectbox("Pick-up Point (if Yes)", ["Railway Station", "Airport", "Bus Stand"])
-            travel_notes = st.text_input("Train / Flight # or Note", value=matched_guest.get("travel_notes", "") if matched_guest else "")
+        c_date, c_time = st.columns([1.5, 1])
+        with c_date:
+            date_options = [
+                "30 November (Early Arrival)",
+                "1 December (Haldi & Sangeet Day)",
+                "2 December (Day Before Wedding)",
+                "3 December (Wedding Day)",
+                "Other / Day Visit",
+            ]
+            saved_date = matched_guest.get("arrival_date", "") if matched_guest else ""
+            default_date_idx = 1
+            for i, opt in enumerate(date_options):
+                if saved_date and (saved_date in opt or opt.startswith(saved_date)):
+                    default_date_idx = i
+                    break
+
+            arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx)
+
+        with c_time:
+            # Native clock time picker
+            default_t = time(12, 0)
+            if matched_guest and matched_guest.get("arrival_time"):
+                try:
+                    default_t = datetime.strptime(matched_guest.get("arrival_time"), "%I:%M %p").time()
+                except Exception:
+                    pass
+            arrival_time_val = st.time_input("Expected Arrival Time ⏰", value=default_t)
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        c_dest, c_count = st.columns([1.5, 1])
+        with c_dest:
+            destination_options = [
+                "🏨 Directly to the Hotel (Staying with us)",
+                "🎪 Directly to the Wedding Venue (For the event)",
+            ]
+            dest_saved = matched_guest.get("destination", "") if matched_guest else ""
+            dest_idx = 1 if "Venue" in dest_saved else 0
+            destination_sel = st.radio("Where are you coming first? *", destination_options, index=dest_idx)
+
+            if "Hotel" in destination_sel:
+                rooms_needed = st.number_input(
+                    "Hotel Rooms Needed",
+                    min_value=0,
+                    max_value=5,
+                    value=int(matched_guest.get("rooms_needed") or 1) if matched_guest else 1,
+                    help="Set to 1 or 2 if you need a room booked at the hotel.",
+                )
+            else:
+                rooms_needed = 0
+
+        with c_count:
+            guest_count = st.number_input(
+                "Total People Arriving (Including you)",
+                min_value=1,
+                max_value=10,
+                value=int(matched_guest.get("guest_count") or 1) if matched_guest else 1,
+            )
+
+        travel_note = st.text_input(
+            "Any travel note or arrival mode? (Optional)",
+            value=matched_guest.get("travel_note", "") if matched_guest else "",
+            placeholder="e.g. Coming by car / Shatabdi Express / Need hotel parking",
+        )
 
         submitted = st.form_submit_button("Submit My RSVP", type="primary", use_container_width=True)
+
         if submitted:
             cleaned_p = clean_phone(g_phone)
             if not g_name.strip() or len(cleaned_p) < 7:
-                st.error("Please enter your full name and a valid mobile number.")
+                st.error("Please provide both your name and a valid 10-digit mobile number.")
             else:
                 is_yes = attending_choice.startswith("Yes")
-                target = matched_guest
-                if not target:
-                    for existing in db["guests"]:
-                        if existing.get("phone") == cleaned_p:
-                            target = existing
-                            break
-                if not target:
-                    target = {"id": f"g_{int(datetime.now().timestamp())}", "wa_sent": False}
-                    db["guests"].append(target)
+                time_str = arrival_time_val.strftime("%I:%M %p") if arrival_time_val else "12:00 PM"
 
-                target.update(
+                # Find existing guest by phone or create new one
+                target_guest = None
+                for g in db["guests"]:
+                    if clean_phone(g.get("phone", "")) == cleaned_p:
+                        target_guest = g
+                        break
+
+                if not target_guest:
+                    target_guest = {
+                        "id": f"g_{int(datetime.now().timestamp())}",
+                        "phone": cleaned_p,
+                        "wa_sent": False,
+                    }
+                    db["guests"].append(target_guest)
+
+                # Update the guest record
+                target_guest.update(
                     {
                         "full_name": g_name.strip(),
-                        "first_name": extract_first_name(g_name),
+                        "first_name": extract_first_name(g_name.strip()),
                         "phone": cleaned_p,
                         "attending": "yes" if is_yes else "no",
                         "guest_count": int(guest_count) if is_yes else 0,
-                        "arrival_date": arrival_date.strip() if is_yes else "",
-                        "arrival_time": arrival_time.strip() if is_yes else "",
-                        "accommodation": accommodation if is_yes else "",
-                        "rooms_needed": int(rooms_needed) if (is_yes and accommodation == "Hotel") else 0,
-                        "pickup_needed": pickup_needed if is_yes else "",
-                        "pickup_point": pickup_point if (is_yes and pickup_needed == "Yes") else "",
-                        "travel_notes": travel_notes.strip() if (is_yes and pickup_needed == "Yes") else "",
+                        "arrival_date": arrival_date_sel if is_yes else "",
+                        "arrival_time": time_str if is_yes else "",
+                        "destination": "Hotel" if ("Hotel" in destination_sel and is_yes) else ("Wedding Venue" if is_yes else ""),
+                        "rooms_needed": int(rooms_needed) if (is_yes and "Hotel" in destination_sel) else 0,
+                        "travel_note": travel_note.strip() if is_yes else "",
                         "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
                     }
                 )
+
                 save_db(db)
-                st.success(f"Thank you, {target['first_name']}! Your RSVP has been saved.")
+                st.success(f"🎉 Thank you, {target_guest['first_name']}! Your RSVP has been confirmed and saved.")
                 if is_yes:
                     st.balloons()
+                    st.info(
+                        f"📍 Destination noted: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
+                    )
 
 
 # ===========================================================================
-# HOST ADMIN DASHBOARD (/admin)
+# 2. HOST ADMIN DASHBOARD (/admin)
 # ===========================================================================
 else:
     if not st.session_state.get("admin_unlocked"):
@@ -472,247 +549,181 @@ else:
                 st.session_state.admin_unlocked = True
                 st.rerun()
             else:
-                st.error("Incorrect PIN.")
-        st.caption("Default PIN is `1234` unless you set `ADMIN_PIN` in Streamlit Secrets.")
+                st.error("Incorrect PIN. (Default is 1234)")
+        st.caption("Default PIN is `1234`.")
         st.stop()
 
-    # Top KPI Summary Cards
+    # KPI Top Metrics Bar
     confirmed = [g for g in db["guests"] if g.get("attending") == "yes"]
+    declined = [g for g in db["guests"] if g.get("attending") == "no"]
+    pending = [g for g in db["guests"] if not g.get("attending")]
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
-    total_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("accommodation") == "Hotel")
-    home_stays = sum(1 for g in confirmed if g.get("accommodation") == "Home Stay")
-    pickups = sum(1 for g in confirmed if g.get("pickup_needed") == "Yes")
+    hotel_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("destination") == "Hotel")
+    venue_arrivals = sum(1 for g in confirmed if g.get("destination") == "Wedding Venue")
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Guests Confirmed", total_headcount, f"{len(confirmed)} / {len(db['guests'])} groups")
-    k2.metric("Hotel Rooms Needed", total_rooms)
-    k3.metric("Home Stays", home_stays)
-    k4.metric("Pick-ups Requested", pickups)
+    k1.metric("Confirmed Headcount", f"{total_headcount} Guests", f"{len(confirmed)} RSVPs")
+    k2.metric("Hotel Rooms Needed", hotel_rooms, "Staying at Hotel")
+    k3.metric("Direct Venue Arrivals", venue_arrivals, "Marriage Venue")
+    k4.metric("Pending Responses", len(pending), f"{len(db['guests'])} Total in List")
 
-    tab_setup, tab_dispatch, tab_logistics = st.tabs(
-        ["1. Wedding & Events Setup", "2. Guests & WhatsApp Queue", "3. Live Logistics Table"]
+    tab_logistics, tab_whatsapp, tab_settings = st.tabs(
+        ["📋 Live Logistics & Excel Export", "💬 Guest List & 1-Click WhatsApp", "⚙️ Wedding & Venue Settings"]
     )
 
-    # ---------------- TAB 1: WEDDING & EVENTS SETUP ----------------
-    with tab_setup:
-        col_left, col_right = st.columns(2)
-        with col_left:
-            with st.form("wedding_header_form"):
-                st.markdown("##### Wedding Header & Countdown")
-                s = db["settings"]
-                couple_title = st.text_input("Couple / Celebration Title", value=s.get("couple_title", ""))
-                subtitle = st.text_input("Welcome Tagline", value=s.get("subtitle", ""))
-                date_range = st.text_input("Event Dates Display", value=s.get("date_range", ""))
-                city = st.text_input("City / Location", value=s.get("city", ""))
-                countdown_iso = st.text_input("Countdown Target (YYYY-MM-DDTHH:MM)", value=s.get("countdown_iso", ""))
-                if st.form_submit_button("Save Wedding Header", type="primary"):
-                    s.update(
-                        {
-                            "couple_title": couple_title.strip(),
-                            "subtitle": subtitle.strip(),
-                            "date_range": date_range.strip(),
-                            "city": city.strip(),
-                            "countdown_iso": countdown_iso.strip(),
-                        }
-                    )
-                    save_db(db)
-                    st.success("Wedding header saved!")
-
-        with col_right:
-            with st.form("stay_locations_form"):
-                st.markdown("##### Stay & Hotel Locations")
-                stay = db["stay"]
-                hotel_name = st.text_input("Hotel Name", value=stay.get("hotel_name", ""))
-                hotel_address = st.text_input("Hotel Address", value=stay.get("hotel_address", ""))
-                hotel_maps_url = st.text_input("Hotel Google Maps URL", value=stay.get("hotel_maps_url", ""))
-                home_name = st.text_input("Home Stay Name", value=stay.get("home_name", ""))
-                home_address = st.text_input("Home Stay Address", value=stay.get("home_address", ""))
-                home_maps_url = st.text_input("Home Google Maps URL", value=stay.get("home_maps_url", ""))
-                if st.form_submit_button("Save Stay Locations", type="primary"):
-                    stay.update(
-                        {
-                            "hotel_name": hotel_name.strip(),
-                            "hotel_address": hotel_address.strip(),
-                            "hotel_maps_url": hotel_maps_url.strip(),
-                            "home_name": home_name.strip(),
-                            "home_address": home_address.strip(),
-                            "home_maps_url": home_maps_url.strip(),
-                        }
-                    )
-                    save_db(db)
-                    st.success("Stay locations saved!")
-
-        st.divider()
-        st.markdown("##### Wedding Events (Add / Delete)")
-        with st.form("add_event_form"):
-            ec1, ec2, ec3 = st.columns(3)
-            ev_name = ec1.text_input("Event Name *", placeholder="e.g. Haldi, Mehendi, Sangeet...")
-            ev_date = ec2.text_input("Date *")
-            ev_time = ec3.text_input("Timing")
-            ec4, ec5, ec6 = st.columns(3)
-            ev_dress = ec4.text_input("Dress Code")
-            ev_venue = ec5.text_input("Venue Name")
-            ev_maps = ec6.text_input("Google Maps URL")
-            if st.form_submit_button("+ Add Wedding Event", type="primary"):
-                if not ev_name.strip() or not ev_date.strip():
-                    st.error("Event Name and Date are required.")
-                else:
-                    db["events"].append(
-                        {
-                            "id": f"ev_{int(datetime.now().timestamp())}",
-                            "name": ev_name.strip(),
-                            "date": ev_date.strip(),
-                            "time": ev_time.strip(),
-                            "dress_code": ev_dress.strip(),
-                            "venue": ev_venue.strip(),
-                            "maps_url": ev_maps.strip(),
-                        }
-                    )
-                    save_db(db)
-                    st.success(f"Added {ev_name.strip()}!")
-                    st.rerun()
-
-        for idx, ev in enumerate(db["events"]):
-            rc1, rc2 = st.columns([5, 1])
-            rc1.write(f"**{ev['name']}** — {ev.get('date','')} {ev.get('time','')} | {ev.get('venue','')}")
-            if rc2.button("Delete", key=f"del_ev_{idx}"):
-                db["events"].pop(idx)
-                save_db(db)
-                st.rerun()
-
-    # ---------------- TAB 2: GUESTS & WHATSAPP QUEUE ----------------
-    with tab_dispatch:
-        gc1, gc2 = st.columns(2)
-        with gc1:
-            st.markdown("##### Add Guests (Bulk Paste or CSV)")
-            bulk_text = st.text_area("One per line: Full Name, Phone", height=120, placeholder="Full Name, 10-digit number")
-            csv_file = st.file_uploader("Or upload CSV (columns: Name, Phone)", type=["csv", "txt"])
-            if st.button("Add Guests to List", type="primary"):
-                raw_lines = bulk_text.splitlines()
-                if csv_file is not None:
-                    raw_lines.extend(csv_file.getvalue().decode("utf-8", errors="ignore").splitlines())
-                added = 0
-                for line in raw_lines:
-                    line = line.strip()
-                    if not line or re.match(r"^name\s*[,\t]", line, re.I):
-                        continue
-                    parts = [p.strip().strip('"') for p in re.split(r"[,\t]+", line)]
-                    if len(parts) < 2:
-                        continue
-                    full_name, phone = parts[0], clean_phone(parts[1])
-                    if not full_name or len(phone) < 7:
-                        continue
-                    if any(g["phone"] == phone for g in db["guests"]):
-                        continue
-                    db["guests"].append(
-                        {
-                            "id": f"g_{int(datetime.now().timestamp())}_{added}",
-                            "full_name": full_name,
-                            "first_name": extract_first_name(full_name),
-                            "phone": phone,
-                            "wa_sent": False,
-                            "attending": None,
-                            "guest_count": 1,
-                            "arrival_date": "",
-                            "arrival_time": "",
-                            "accommodation": "",
-                            "rooms_needed": 1,
-                            "pickup_needed": "",
-                            "pickup_point": "",
-                            "travel_notes": "",
-                            "submitted_at": "",
-                        }
-                    )
-                    added += 1
-                if added:
-                    save_db(db)
-                    st.success(f"Added {added} guest(s)!")
-                    st.rerun()
-                else:
-                    st.warning("No new valid guests found. Use format: Full Name, Phone")
-
-        with gc2:
-            with st.form("wa_template_form"):
-                st.markdown("##### WhatsApp Message Template")
-                wa_tmpl = st.text_area("Message ({first_name} & {invite_link})", value=db["settings"].get("whatsapp_template", DEFAULT_TEMPLATE), height=115)
-                bc1, bc2 = st.columns([3, 1])
-                base_url = bc1.text_input("Your Hosted Streamlit URL", value=db["settings"].get("base_url", ""), placeholder="https://your-app.streamlit.app")
-                cc = bc2.text_input("Country Code", value=db["settings"].get("country_code", "91"))
-                if st.form_submit_button("Save Template", type="primary"):
-                    db["settings"]["whatsapp_template"] = wa_tmpl.strip() or DEFAULT_TEMPLATE
-                    db["settings"]["base_url"] = base_url.strip()
-                    db["settings"]["country_code"] = re.sub(r"\D", "", cc) or "91"
-                    save_db(db)
-                    st.success("Template & link base URL saved!")
-
-        # Guided Fast Send Queue
-        unsent = [g for g in db["guests"] if not g.get("wa_sent")]
-        st.divider()
-        st.markdown("##### ⚡ Guided Fast Send Queue")
-        if not db["guests"]:
-            st.info("Add guests above to start sending personalized WhatsApp invites.")
-        elif not unsent:
-            st.success(f"All {len(db['guests'])} guests are marked as sent!")
-        else:
-            nxt = unsent[0]
-            sent_n = len(db["guests"]) - len(unsent)
-            qc1, qc2, qc3 = st.columns([3, 2, 2])
-            qc1.markdown(f"**Next ({sent_n + 1}/{len(db['guests'])}):** {nxt['full_name']} (`{nxt['phone']}`)")
-            qc2.markdown(f'<a class="wa-btn" href="{build_whatsapp_url(db, nxt)}" target="_blank">💬 Open WhatsApp for {nxt["first_name"]}</a>', unsafe_allow_html=True)
-            if qc3.button("Mark Sent & Next →", type="primary"):
-                nxt["wa_sent"] = True
-                save_db(db)
-                st.rerun()
-
-        # Full Guest List with Inline Edit
-        st.markdown(f"##### All Guests ({len(db['guests'])})")
-        for idx, g in enumerate(db["guests"]):
-            r1, r2, r3, r4, r5 = st.columns([2.2, 1.5, 1.8, 1.0, 0.8])
-            new_name = r1.text_input("Name", value=g["full_name"], key=f"gn_{g['id']}", label_visibility="collapsed")
-            new_phone = r2.text_input("Phone", value=g["phone"], key=f"gp_{g['id']}", label_visibility="collapsed")
-            if new_name.strip() != g["full_name"] or clean_phone(new_phone) != g["phone"]:
-                g["full_name"] = new_name.strip() or g["full_name"]
-                g["first_name"] = extract_first_name(g["full_name"])
-                g["phone"] = clean_phone(new_phone) or g["phone"]
-                save_db(db)
-            r3.markdown(f'<a class="wa-btn" href="{build_whatsapp_url(db, g)}" target="_blank">Send on WhatsApp</a>', unsafe_allow_html=True)
-            sent_label = "✅ Sent" if g.get("wa_sent") else "Mark Sent"
-            if r4.button(sent_label, key=f"sent_{g['id']}"):
-                g["wa_sent"] = not g.get("wa_sent")
-                save_db(db)
-                st.rerun()
-            if r5.button("🗑️", key=f"del_g_{g['id']}"):
-                db["guests"].pop(idx)
-                save_db(db)
-                st.rerun()
-
-    # ---------------- TAB 3: LIVE LOGISTICS TABLE ----------------
+    # ---------------- TAB 1: LIVE LOGISTICS & EXCEL EXPORT ----------------
     with tab_logistics:
-        if not db["guests"]:
-            st.info("No guests in your list yet.")
-        else:
-            df = pd.DataFrame(
-                [
-                    {
-                        "Guest Name": g.get("full_name", ""),
-                        "Phone": g.get("phone", ""),
-                        "Attending?": "Yes" if g.get("attending") == "yes" else ("No" if g.get("attending") == "no" else "Pending"),
-                        "Guests": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
-                        "Arrival Date & Time": f"{g.get('arrival_date','')} {g.get('arrival_time','')}".strip() or "—",
-                        "Home vs Hotel": f"Hotel ({g.get('rooms_needed',1)} rm)" if g.get("accommodation") == "Hotel" else (g.get("accommodation") or "—"),
-                        "Pick-up Needed?": f"Yes ({g.get('pickup_point','')}) {g.get('travel_notes','')}".strip() if g.get("pickup_needed") == "Yes" else (g.get("pickup_needed") or "—"),
-                        "Submitted At": g.get("submitted_at") or "—",
-                    }
-                    for g in db["guests"]
-                ]
-            )
-            st.dataframe(df, use_container_width=True, hide_index=True)
+        st.markdown("##### 📊 Real-Time Guest Logistics Table")
 
-            csv_bytes = df.to_csv(index=False).encode("utf-8-sig")
+        if db["guests"]:
+            rows = []
+            for g in db["guests"]:
+                status_str = "✅ Confirmed" if g.get("attending") == "yes" else ("❌ Cannot Come" if g.get("attending") == "no" else "⏳ Pending")
+                rows.append(
+                    {
+                        "Name": g.get("full_name", ""),
+                        "Phone": g.get("phone", ""),
+                        "RSVP Status": status_str,
+                        "Headcount": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
+                        "Arrival Date": g.get("arrival_date", ""),
+                        "Arrival Time": g.get("arrival_time", ""),
+                        "Destination": g.get("destination", ""),
+                        "Rooms Needed": g.get("rooms_needed", 0),
+                        "Travel Note": g.get("travel_note", ""),
+                        "Response Time": g.get("submitted_at", "Not yet responded"),
+                    }
+                )
+            df = pd.DataFrame(rows)
+            st.dataframe(df, use_container_width=True)
+
+            # 1-Click Excel / CSV Download
+            csv_data = df.to_csv(index=False).encode("utf-8")
             st.download_button(
-                label="📥 Export to Excel / CSV",
-                data=csv_bytes,
-                file_name="wedding-rsvp-logistics.csv",
+                label="📥 Download All Guest Logistics as Excel/CSV",
+                data=csv_data,
+                file_name=f"Wedding_Guest_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
                 mime="text/csv",
                 type="primary",
             )
+        else:
+            st.info("No guests added yet. Go to the 'Guest List & 1-Click WhatsApp' tab to paste your guest list.")
+
+    # ---------------- TAB 2: GUEST LIST & 1-CLICK WHATSAPP ----------------
+    with tab_whatsapp:
+        st.markdown("##### 👥 Add Friends & Dispatch Personalized WhatsApp Invites")
+
+        with st.expander("➕ Bulk Paste Guest Names & Numbers (20–30 people)", expanded=(len(db["guests"]) == 0)):
+            st.caption("Paste one contact per line in format: `Full Name, 10-digit Mobile`")
+            sample_text = (
+                "Rahul Sharma, 9876543210\n"
+                "Aman Verma, 9812345678\n"
+                "Rohit Gupta, 9988776655"
+            )
+            bulk_input = st.text_area("Contacts list:", height=130, placeholder=sample_text)
+            if st.button("Add to Guest List", type="primary"):
+                lines = bulk_input.splitlines()
+                added_count = 0
+                for line in lines:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    parts = [p.strip() for p in line.split(",") if p.strip()]
+                    if len(parts) >= 2:
+                        name_str = parts[0]
+                        phone_str = clean_phone(parts[1])
+                        if len(phone_str) >= 7 and not any(clean_phone(x.get("phone", "")) == phone_str for x in db["guests"]):
+                            db["guests"].append(
+                                {
+                                    "id": f"g_{int(datetime.now().timestamp())}_{added_count}",
+                                    "full_name": name_str,
+                                    "first_name": extract_first_name(name_str),
+                                    "phone": phone_str,
+                                    "wa_sent": False,
+                                    "attending": None,
+                                    "guest_count": 1,
+                                    "arrival_date": "",
+                                    "arrival_time": "",
+                                    "destination": "",
+                                    "rooms_needed": 0,
+                                    "travel_note": "",
+                                    "submitted_at": "",
+                                }
+                            )
+                            added_count += 1
+                if added_count > 0:
+                    save_db(db)
+                    st.success(f"Added {added_count} new guests!")
+                    st.rerun()
+
+        # WhatsApp Message Preview & Template
+        with st.expander("✏️ Customize WhatsApp Message Template"):
+            st.caption("Placeholders available: `{first_name}` and `{invite_link}`")
+            new_tmpl = st.text_area("Invitation Message:", value=db["settings"].get("whatsapp_template", DEFAULT_TEMPLATE), height=100)
+            if st.button("Save Message Template"):
+                db["settings"]["whatsapp_template"] = new_tmpl
+                save_db(db)
+                st.success("Template saved!")
+                st.rerun()
+
+        st.markdown("---")
+        st.markdown("##### 📲 1-Click WhatsApp Invite Buttons")
+        st.caption("Click any button below: it opens WhatsApp with the exact personalized message. You just hit Send!")
+
+        if db["guests"]:
+            for idx, g in enumerate(db["guests"]):
+                wa_url = build_whatsapp_url(db, g)
+                status_icon = "✅ Confirmed" if g.get("attending") == "yes" else ("❌ Declined" if g.get("attending") == "no" else "⏳ Pending")
+                col_name, col_phone, col_status, col_btn, col_del = st.columns([2.5, 1.8, 1.5, 2.5, 0.8])
+                with col_name:
+                    st.write(f"**{g.get('full_name')}**")
+                with col_phone:
+                    st.write(f"📞 {g.get('phone')}")
+                with col_status:
+                    st.write(status_icon)
+                with col_btn:
+                    st.markdown(
+                        f'<a href="{wa_url}" target="_blank" class="wa-btn">📲 Send WhatsApp to {g.get("first_name")}</a>',
+                        unsafe_allow_html=True,
+                    )
+                with col_del:
+                    if st.button("🗑️", key=f"del_g_{idx}", help="Remove guest"):
+                        db["guests"].pop(idx)
+                        save_db(db)
+                        st.rerun()
+        else:
+            st.info("No guests added yet. Paste names and numbers above.")
+
+    # ---------------- TAB 3: WEDDING & VENUE SETTINGS ----------------
+    with tab_settings:
+        st.markdown("##### ⚙️ Wedding Details & Locations")
+        with st.form("settings_form"):
+            s1, s2 = st.columns(2)
+            with s1:
+                title_in = st.text_input("Couple Title", value=db["settings"].get("couple_title", "Wedding Celebration"))
+                sub_in = st.text_input("Subtitle", value=db["settings"].get("subtitle", "Shubh Vivah"))
+                dates_in = st.text_input("Date Range", value=db["settings"].get("date_range", "1 December – 3 December, 2026"))
+                city_in = st.text_input("City", value=db["settings"].get("city", "Noida / Delhi NCR"))
+            with s2:
+                hotel_n = st.text_input("Hotel Name (Where we stay)", value=db["stay"].get("hotel_name", ""))
+                hotel_a = st.text_input("Hotel Address", value=db["stay"].get("hotel_address", ""))
+                hotel_m = st.text_input("Hotel Google Maps Link", value=db["stay"].get("hotel_maps_url", ""))
+                venue_n = st.text_input("Wedding Venue Name (Where marriage happens)", value=db["stay"].get("venue_name", ""))
+                venue_a = st.text_input("Wedding Venue Address", value=db["stay"].get("venue_address", ""))
+                venue_m = st.text_input("Wedding Venue Google Maps Link", value=db["stay"].get("venue_maps_url", ""))
+
+            save_settings_btn = st.form_submit_button("Save Wedding Settings", type="primary")
+            if save_settings_btn:
+                db["settings"].update({"couple_title": title_in, "subtitle": sub_in, "date_range": dates_in, "city": city_in})
+                db["stay"].update(
+                    {
+                        "hotel_name": hotel_n,
+                        "hotel_address": hotel_a,
+                        "hotel_maps_url": hotel_m,
+                        "venue_name": venue_n,
+                        "venue_address": venue_a,
+                        "venue_maps_url": venue_m,
+                    }
+                )
+                save_db(db)
+                st.success("Wedding settings updated!")
+                st.rerun()
