@@ -291,29 +291,30 @@ def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec
         return "error", f"Navigation timeout: {exc}"
 
     send_btn_selectors = [
+        '#main button[aria-label="Send"]',
+        'footer button[aria-label="Send"]',
         'button[aria-label="Send"]',
+        '#main button[data-testid="compose-btn-send"]',
         'button[data-testid="compose-btn-send"]',
-        'span[data-icon="send"]',
-        'span[data-icon="wds-ic-send-filled"]',
+        '#main span[data-icon="send"]',
+        '#main span[data-icon="wds-ic-send-filled"]',
         'footer button:has(span[data-icon="send"])',
-        # Newer WhatsApp Web selectors (2025+)
-        'button[aria-label="Send"][class*="send"]',
-        'div[data-tab="11"] button',
+        'footer button:has(span[data-icon="wds-ic-send-filled"])',
+        '#main [data-testid="send"]',
         '[data-testid="send"]',
-        'button:has([data-icon="send"])',
-        'button:has([data-icon="wds-ic-send-filled"])',
+        '#main div[data-tab="11"] button',
     ]
     compose_selectors = [
-        # Newer WhatsApp Web (2025+) — data-tab="10" became "11" or dropped
-        'div[contenteditable="true"][role="textbox"][data-tab="10"]',
-        'div[contenteditable="true"][role="textbox"][data-tab="11"]',
-        'div[contenteditable="true"][role="textbox"]',
+        # Must be inside footer or #main so we never accidentally select the #side search input
+        '#main footer div[contenteditable="true"][role="textbox"]',
         'footer div[contenteditable="true"][role="textbox"]',
+        '#main footer div[contenteditable="true"]',
         'footer div[contenteditable="true"]',
-        'div[contenteditable="true"][data-tab="10"]',
-        # Generic fallbacks
-        'div[contenteditable="true"]',
-        'p.selectable-text[contenteditable="true"]',
+        '#main div[contenteditable="true"][data-tab="10"]',
+        '#main div[contenteditable="true"][data-tab="11"]',
+        '#main div[contenteditable="true"][role="textbox"]',
+        '#main [data-testid="conversation-compose-box-input"]',
+        '#main p.selectable-text[contenteditable="true"]',
     ]
 
     deadline = time.time() + chat_timeout_sec
@@ -407,8 +408,8 @@ def main() -> None:
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE_DIR, help="Persistent browser profile folder")
     parser.add_argument("--base-url", type=str, default=DEFAULT_BASE_URL, help="Hosted Streamlit RSVP app URL")
     parser.add_argument("--country-code", type=str, default=DEFAULT_COUNTRY_CODE, help="Default country code (e.g. 91)")
-    parser.add_argument("--min-delay", type=float, default=840.0, help="Minimum jitter sleep between messages (seconds). Default: 840s (~14 min)")
-    parser.add_argument("--max-delay", type=float, default=960.0, help="Maximum jitter sleep between messages (seconds). Default: 960s (~16 min)")
+    parser.add_argument("--min-delay", type=float, default=4.0, help="Minimum jitter sleep between messages (seconds). Default: 4s")
+    parser.add_argument("--max-delay", type=float, default=7.0, help="Maximum jitter sleep between messages (seconds). Default: 7s")
     parser.add_argument("--limit", type=int, default=None, help="Optional max number of messages to send in this run")
     parser.add_argument("--dry-run", action="store_true", help="Print messages & recipients without opening WhatsApp")
     parser.add_argument("--fetch-github", action="store_true", help="Fetch latest data/wedding_data.json from GitHub first")
