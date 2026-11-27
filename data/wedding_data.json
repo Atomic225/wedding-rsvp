@@ -61,7 +61,7 @@
       "full_name": "nishu roy",
       "first_name": "nishu",
       "phone": "9136306423",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "arrival_date": "",
@@ -70,14 +70,16 @@
       "rooms_needed": 0,
       "travel_note": "",
       "special_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:52:02"
     },
     {
       "id": "g_1795810077_0",
       "full_name": "Aadarsh",
       "first_name": "Aadarsh",
       "phone": "9100711591",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -86,14 +88,16 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:52:58"
     },
     {
       "id": "g_1795810077_1",
       "full_name": "Rajdeep",
       "first_name": "Rajdeep",
       "phone": "9051403062",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -102,14 +106,16 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:53:20"
     },
     {
       "id": "g_1795810077_2",
       "full_name": "Gopi",
       "first_name": "Gopi",
       "phone": "9022692822",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -118,14 +124,16 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:53:44"
     },
     {
       "id": "g_1795810077_3",
       "full_name": "Prajwal",
       "first_name": "Prajwal",
       "phone": "9035165850",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -134,14 +142,16 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:54:12"
     },
     {
       "id": "g_1795810077_4",
       "full_name": "Soumyadeep",
       "first_name": "Soumyadeep",
       "phone": "8918752213",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -150,14 +160,16 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:54:36"
     },
     {
       "id": "g_1795810231_0",
       "full_name": "Rishu",
       "first_name": "Rishu",
       "phone": "8698611704",
-      "wa_sent": false,
+      "wa_sent": true,
       "attending": null,
       "guest_count": 1,
       "transit_hub": "",
@@ -166,7 +178,9 @@
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": ""
+      "submitted_at": "",
+      "wa_status": "sent",
+      "sent_at": "2026-11-28 01:54:54"
     }
   ],
   "contacts": [
