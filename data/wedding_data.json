@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "couple_title": "",
+    "subtitle": "",
+    "date_range": "",
+    "city": "",
+    "countdown_iso": "",
+    "base_url": "",
+    "country_code": "91",
+    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married, and we would love for you to celebrate with us. Please check out the event details and confirm your arrival and stay here: {invite_link}"
+  },
+  "stay": {
+    "hotel_name": "",
+    "hotel_address": "",
+    "hotel_maps_url": "",
+    "home_name": "",
+    "home_address": "",
+    "home_maps_url": ""
+  },
+  "events": [],
+  "guests": []
+}
