@@ -1,20 +1,20 @@
 {
   "settings": {
-    "couple_title": "Brother's Wedding Celebration",
+    "couple_title": "Wedding Celebration",
     "subtitle": "Shubh Vivah",
     "date_range": "1 December – 3 December, 2026",
-    "city": "Bhagalpur, Bihar",
+    "city": "Rajgir, Bihar",
     "countdown_iso": "2026-12-01T10:00:00",
     "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
     "country_code": "91",
-    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married in Bhagalpur, and we would love for you to celebrate with us. Please check out the details and confirm your arrival and stay here: {invite_link}"
+    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
   },
   "stay": {
-    "hotel_name": "Wedding Guest Hotel",
-    "hotel_address": "Bhagalpur, Bihar",
-    "hotel_maps_url": "https://maps.google.com/?q=Bhagalpur",
-    "lawn_title": "Groom's House & Wedding Lawn",
-    "lawn_note": "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!"
+    "hotel_name": "Wedding Guest Hotel (Rajgir)",
+    "hotel_address": "Rajgir, Bihar",
+    "hotel_maps_url": "https://maps.google.com/?q=Rajgir",
+    "lawn_title": "Wedding Lawn (Rajgir)",
+    "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!"
   },
   "events": [
     {
@@ -23,7 +23,7 @@
       "date": "1 December 2026",
       "time": "Evening onwards",
       "dress_code": "Festive / Ethnic",
-      "venue": "Hotel / Family Lawn"
+      "venue": "Hotel Banquet / Lawn, Rajgir"
     },
     {
       "id": "ev_2",
@@ -31,7 +31,7 @@
       "date": "3 December 2026",
       "time": "Night / Pheras",
       "dress_code": "Traditional Indian",
-      "venue": "Groom's Lawn (1 km walk from hotel)"
+      "venue": "Wedding Lawn, Rajgir (1 km walk from hotel)"
     }
   ],
   "guests": []

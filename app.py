@@ -111,30 +111,29 @@ st.markdown(
 
 LOCAL_DATA_PATH = "data/wedding_data.json"
 DEFAULT_TEMPLATE = (
-    "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married in Bhagalpur, "
-    "and we would love for you to celebrate with us. Please check out the details and confirm your "
-    "arrival and stay here: {invite_link}"
+    "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the "
+    "wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
 )
 
 
 def empty_db() -> dict:
     return {
         "settings": {
-            "couple_title": "Brother's Wedding Celebration",
+            "couple_title": "Wedding Celebration",
             "subtitle": "Shubh Vivah",
             "date_range": "1 December – 3 December, 2026",
-            "city": "Bhagalpur, Bihar",
+            "city": "Rajgir, Bihar",
             "countdown_iso": "2026-12-01T10:00:00",
             "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
             "country_code": "91",
             "whatsapp_template": DEFAULT_TEMPLATE,
         },
         "stay": {
-            "hotel_name": "Wedding Guest Hotel",
-            "hotel_address": "Bhagalpur, Bihar",
-            "hotel_maps_url": "https://maps.google.com/?q=Bhagalpur",
-            "lawn_title": "Groom's House & Wedding Lawn",
-            "lawn_note": "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!",
+            "hotel_name": "Wedding Guest Hotel (Rajgir)",
+            "hotel_address": "Rajgir, Bihar",
+            "hotel_maps_url": "https://maps.google.com/?q=Rajgir",
+            "lawn_title": "Wedding Lawn (Rajgir)",
+            "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!",
         },
         "events": [
             {
@@ -143,7 +142,7 @@ def empty_db() -> dict:
                 "date": "1 December 2026",
                 "time": "Evening onwards",
                 "dress_code": "Festive / Ethnic",
-                "venue": "Hotel / Family Lawn",
+                "venue": "Hotel Banquet / Lawn, Rajgir",
             },
             {
                 "id": "ev_2",
@@ -151,7 +150,7 @@ def empty_db() -> dict:
                 "date": "3 December 2026",
                 "time": "Night / Pheras",
                 "dress_code": "Traditional Indian",
-                "venue": "Groom's Lawn (1 km walk from hotel)",
+                "venue": "Wedding Lawn, Rajgir (1 km walk from hotel)",
             },
         ],
         "guests": [],
@@ -292,7 +291,9 @@ params = st.query_params
 guest_param = params.get("guest", "")
 is_admin_route = params.get("admin", "") in ("1", "true", "yes")
 
-title_display = db['settings'].get('couple_title') or "Brother's Wedding Celebration"
+title_display = db["settings"].get("couple_title") or "Wedding Celebration"
+
+# View Mode Switcher
 if guest_param and not is_admin_route:
     mode = "guest"
 else:
@@ -327,7 +328,7 @@ if mode == "guest":
     welcome_line = (
         f"Welcome, {first_name}! We can't wait to celebrate with you!"
         if first_name
-        else "Welcome! Please confirm your attendance & arrival in Bhagalpur."
+        else "Welcome! Please confirm your attendance & arrival."
     )
 
     countdown_html = ""
@@ -345,13 +346,13 @@ if mode == "guest":
         except Exception:
             pass
 
-    hero_title = s.get('couple_title') or "Brother's Wedding Celebration"
+    hero_title = s.get("couple_title") or "Wedding Celebration"
     st.markdown(
         f"""
         <div class="hero-box">
           <div class="hero-sub">✦ {s.get('subtitle','Shubh Vivah')} ✦</div>
           <h1>{hero_title}</h1>
-          <div style='color:#FAE3A5;margin-top:0.4rem;font-size:1.05rem;'>{s.get('date_range','1 – 3 December 2026')} • {s.get('city','Bhagalpur, Bihar')}</div>
+          <div style='color:#FAE3A5;margin-top:0.4rem;font-size:1.05rem;'>{s.get('date_range','1 – 3 December 2026')} • {s.get('city','Rajgir, Bihar')}</div>
           {countdown_html}
           <div class="welcome-pill">{welcome_line}</div>
         </div>
@@ -369,7 +370,7 @@ if mode == "guest":
               <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">DAY 1 • 1 DECEMBER 2026</div>
               <div style="font-size:1.25rem;font-weight:700;color:#7C1D30;margin-top:2px;">💛 Haldi & Sangeet Ceremony</div>
               <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> Evening onwards</div>
-              <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Yellow / Festive Ethnic</div>
+              <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Festive / Ethnic</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -387,9 +388,9 @@ if mode == "guest":
             unsafe_allow_html=True,
         )
 
-    # Hotel & Walking Procession to Groom's Lawn
+    # Hotel & Walking Procession to Wedding Lawn in Rajgir
     st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("🏨 Hotel Stay & 🚶 Baraat Procession to Lawn")
+    st.subheader("🏨 Guest Hotel in Rajgir & 🚶 Baraat Procession to Lawn")
     loc1, loc2 = st.columns(2)
     with loc1:
         hotel_map_url = sanitize_url(stay.get("hotel_maps_url", ""))
@@ -397,21 +398,21 @@ if mode == "guest":
         st.markdown(
             f"""
             <div class="location-card" style="border-top-color:#B87A19;">
-              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">WHERE EVERYONE ASSEMBLES & STAYS</div>
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">GUEST HOTEL (RAJGIR)</div>
               <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🏨 {stay.get('hotel_name') or 'Wedding Guest Hotel'}</div>
-              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('hotel_address','Bhagalpur, Bihar')}</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('hotel_address','Rajgir, Bihar')}</div>
               {hotel_map_btn}
             </div>
             """,
             unsafe_allow_html=True,
         )
     with loc2:
-        lawn_display = stay.get('lawn_title') or "Groom's House & Wedding Lawn"
-        lawn_note_display = stay.get('lawn_note') or "The wedding ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!"
+        lawn_display = stay.get("lawn_title") or "Wedding Lawn (Rajgir)"
+        lawn_note_display = stay.get("lawn_note") or "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!"
         st.markdown(
             f"""
             <div class="location-card" style="border-top-color:#7C1D30;">
-              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">WEDDING AT GROOM'S HOUSE / LAWN (1 KM WALK)</div>
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">WEDDING LAWN IN RAJGIR (1 KM WALK)</div>
               <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🎪 {lawn_display}</div>
               <div style="font-size:0.92rem;color:#44403C;margin-top:6px;line-height:1.5;">
                 {lawn_note_display}
@@ -423,7 +424,7 @@ if mode == "guest":
 
     # ----------------- QUICK RSVP FORM -----------------
     st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("✍️ Quick RSVP & Arrival Confirmation")
+    st.subheader("✍️ Quick RSVP & Attendance Confirmation")
 
     with st.form("guest_rsvp_form"):
         r1, r2 = st.columns(2)
@@ -442,14 +443,14 @@ if mode == "guest":
 
         att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
         attending_choice = st.radio(
-            "Will you be joining us in Bhagalpur? *",
+            "Are you coming to celebrate with us? *",
             ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
             index=att_default,
             horizontal=True,
         )
 
         st.markdown("---")
-        st.markdown("##### 🗓️ Arrival Details & First Destination")
+        st.markdown("##### 🗓️ Arrival Details & Joining Location")
 
         c_date, c_time = st.columns([1.5, 1])
         with c_date:
@@ -467,7 +468,7 @@ if mode == "guest":
                     default_date_idx = i
                     break
 
-            arrival_date_sel = st.selectbox("Arrival Date in Bhagalpur *", date_options, index=default_date_idx)
+            arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx)
 
         with c_time:
             default_t = time(12, 0)
@@ -483,20 +484,20 @@ if mode == "guest":
         c_dest, c_count = st.columns([1.5, 1])
         with c_dest:
             destination_options = [
-                "🏡 Groom's House (Brother's Residence) — Coming Home First",
-                "🏨 Directly to the Hotel / Stay (Staying at Hotel)",
+                "🏨 Directly at Rajgir (Hotel / Wedding Venue) — Most Guests",
+                "🏡 Groom's House in Bhagalpur (Coming home first, then traveling to Rajgir)",
             ]
             dest_saved = matched_guest.get("destination", "") if matched_guest else ""
-            dest_idx = 1 if "Hotel" in dest_saved else 0
-            destination_sel = st.radio("Where will you come first when you arrive in Bhagalpur? *", destination_options, index=dest_idx)
+            dest_idx = 1 if "Bhagalpur" in dest_saved else 0
+            destination_sel = st.radio("Where will you be joining us first? *", destination_options, index=dest_idx)
 
-            if "Hotel" in destination_sel:
+            if "Rajgir" in destination_sel:
                 rooms_needed = st.number_input(
-                    "Hotel Rooms Needed",
+                    "Hotel Rooms Needed in Rajgir",
                     min_value=0,
                     max_value=5,
                     value=int(matched_guest.get("rooms_needed") or 1) if matched_guest else 1,
-                    help="How many hotel rooms should we arrange for your stay?",
+                    help="How many hotel rooms should we arrange for your stay in Rajgir?",
                 )
             else:
                 rooms_needed = 0
@@ -532,7 +533,7 @@ if mode == "guest":
             else:
                 is_yes = attending_choice.startswith("Yes")
                 time_str = arrival_time_val.strftime("%I:%M %p") if arrival_time_val else "12:00 PM"
-                first_dest = "Groom's House" if "Groom's House" in destination_sel else "Hotel"
+                first_dest = "Rajgir Hotel" if "Rajgir" in destination_sel else "Bhagalpur House"
 
                 target_guest = None
                 for g in db["guests"]:
@@ -558,7 +559,7 @@ if mode == "guest":
                         "arrival_date": arrival_date_sel if is_yes else "",
                         "arrival_time": time_str if is_yes else "",
                         "destination": first_dest if is_yes else "",
-                        "rooms_needed": int(rooms_needed) if (is_yes and first_dest == "Hotel") else 0,
+                        "rooms_needed": int(rooms_needed) if (is_yes and first_dest == "Rajgir Hotel") else 0,
                         "travel_note": travel_note.strip() if is_yes else "",
                         "special_demand": special_demand.strip() if is_yes else "",
                         "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
@@ -570,7 +571,7 @@ if mode == "guest":
                 if is_yes:
                     st.balloons()
                     st.info(
-                        f"📍 Destination: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
+                        f"📍 Location noted: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
                     )
 
 
@@ -606,7 +607,7 @@ else:
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #E2E8F0;">
           <div>
             <h2 style="color:#7C1D30; margin:0;">👑 Host Control Center</h2>
-            <div style="color:#64748B; font-size:0.9rem;">Bhagalpur Wedding Logistics & Guest RSVP Overview</div>
+            <div style="color:#64748B; font-size:0.9rem;">Rajgir Wedding Logistics & Guest RSVP Overview</div>
           </div>
         </div>
         """,
@@ -617,8 +618,8 @@ else:
     declined = [g for g in db["guests"] if g.get("attending") == "no"]
     pending = [g for g in db["guests"] if not g.get("attending")]
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
-    hotel_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("destination") == "Hotel")
-    home_arrivals = sum(1 for g in confirmed if g.get("destination") == "Groom's House")
+    hotel_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("destination") == "Rajgir Hotel")
+    bhagalpur_first = sum(1 for g in confirmed if g.get("destination") == "Bhagalpur House")
 
     m1, m2, m3, m4 = st.columns(4)
     with m1:
@@ -636,7 +637,7 @@ else:
             f"""
             <div class="admin-kpi-card">
               <div class="admin-kpi-val" style="color:#B45309;">{hotel_rooms}</div>
-              <div class="admin-kpi-label">🏨 Hotel Rooms Needed</div>
+              <div class="admin-kpi-label">🏨 Hotel Rooms in Rajgir</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -645,8 +646,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#7C1D30;">{home_arrivals}</div>
-              <div class="admin-kpi-label">🏡 Groom's House Arrivals</div>
+              <div class="admin-kpi-val" style="color:#7C1D30;">{bhagalpur_first}</div>
+              <div class="admin-kpi-label">🏡 Coming to Bhagalpur First</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -682,12 +683,12 @@ else:
                         "Phone": g.get("phone", ""),
                         "RSVP Status": status_str,
                         "Headcount": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
-                        "First Destination": g.get("destination", ""),
+                        "First Joining Point": g.get("destination", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
-                        "Rooms Needed": g.get("rooms_needed", 0),
+                        "Rajgir Rooms Needed": g.get("rooms_needed", 0),
                         "Travel Mode": g.get("travel_note", ""),
-                        "Special Demand / Gift": g.get("special_demand", ""),
+                        "Special Demand / Request": g.get("special_demand", ""),
                         "Response Time": g.get("submitted_at", "Not yet responded"),
                     }
                 )
@@ -698,7 +699,7 @@ else:
             st.download_button(
                 label="📥 Download All Guest Logistics as Excel/CSV (.csv)",
                 data=csv_data,
-                file_name=f"Bhagalpur_Wedding_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+                file_name=f"Rajgir_Wedding_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
                 mime="text/csv",
                 type="primary",
             )
@@ -713,28 +714,28 @@ else:
         with st.form("settings_form"):
             s1, s2 = st.columns(2)
             with s1:
-                title_in = st.text_input("Wedding / Couple Title", value=db["settings"].get("couple_title", "Brother's Wedding Celebration"))
+                title_in = st.text_input("Wedding / Couple Title", value=db["settings"].get("couple_title", "Wedding Celebration"))
                 sub_in = st.text_input("Subtitle", value=db["settings"].get("subtitle", "Shubh Vivah"))
                 dates_in = st.text_input("Date Range", value=db["settings"].get("date_range", "1 December – 3 December, 2026"))
-                city_in = st.text_input("City", value=db["settings"].get("city", "Bhagalpur, Bihar"))
+                city_in = st.text_input("City", value=db["settings"].get("city", "Rajgir, Bihar"))
 
             with s2:
-                hotel_n = st.text_input("Hotel Name (Where guests assemble & stay)", value=db["stay"].get("hotel_name", "Wedding Guest Hotel"))
-                hotel_a = st.text_input("Hotel Address / Area", value=db["stay"].get("hotel_address", "Bhagalpur, Bihar"))
+                hotel_n = st.text_input("Guest Hotel Name (Rajgir)", value=db["stay"].get("hotel_name", "Wedding Guest Hotel (Rajgir)"))
+                hotel_a = st.text_input("Hotel Address / Area in Rajgir", value=db["stay"].get("hotel_address", "Rajgir, Bihar"))
                 hotel_m = st.text_input(
                     "Hotel Google Maps Link",
-                    value=db["stay"].get("hotel_maps_url", "https://maps.google.com/?q=Bhagalpur"),
-                    help="Paste the Google Maps share link (e.g. https://maps.app.goo.gl/...)",
+                    value=db["stay"].get("hotel_maps_url", "https://maps.google.com/?q=Rajgir"),
+                    help="Paste the Google Maps share link of the hotel in Rajgir",
                 )
 
             st.markdown("---")
             st.markdown("##### 🚶 Wedding Lawn & Baraat Procession Note")
-            lawn_t = st.text_input("Lawn Section Heading", value=db["stay"].get("lawn_title", "Groom's House & Wedding Lawn"))
+            lawn_t = st.text_input("Lawn Section Heading", value=db["stay"].get("lawn_title", "Wedding Lawn (Rajgir)"))
             lawn_n = st.text_area(
                 "Walking Explanation Note",
                 value=db["stay"].get(
                     "lawn_note",
-                    "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!",
+                    "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!",
                 ),
                 height=90,
             )
