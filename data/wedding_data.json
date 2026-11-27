@@ -7,7 +7,7 @@
     "countdown_iso": "2026-12-01T10:00:00",
     "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
     "country_code": "91",
-    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
+    "whatsapp_template": "Hey {first_name}! This is Shubham here, Rishu's here.🥂 The wedding bells are ringing! You are warmly invited to celebrate the wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
   },
   "stay": {
     "hotel_name": "Hotel Glory Grand, Rajgir",
