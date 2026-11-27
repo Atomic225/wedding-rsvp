@@ -151,6 +151,22 @@
       "travel_mode_detail": "",
       "groom_demand": "",
       "submitted_at": ""
+    },
+    {
+      "id": "g_1795810231_0",
+      "full_name": "Rishu",
+      "first_name": "Rishu",
+      "phone": "8698611704",
+      "wa_sent": false,
+      "attending": null,
+      "guest_count": 1,
+      "transit_hub": "",
+      "arrival_date": "",
+      "arrival_time": "",
+      "pickup_coordination": "",
+      "travel_mode_detail": "",
+      "groom_demand": "",
+      "submitted_at": ""
     }
   ],
   "contacts": [
