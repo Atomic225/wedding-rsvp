@@ -132,6 +132,9 @@ def empty_db() -> dict:
             "hotel_name": "Wedding Guest Hotel (Rajgir)",
             "hotel_address": "Rajgir, Bihar",
             "hotel_maps_url": "https://maps.google.com/?q=Rajgir",
+            "bhagalpur_home_name": "Groom's Residence (Bhagalpur)",
+            "bhagalpur_home_address": "Bhagalpur, Bihar",
+            "bhagalpur_home_maps_url": "https://maps.google.com/?q=Bhagalpur",
             "lawn_title": "Wedding Lawn (Rajgir)",
             "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!",
         },
@@ -142,7 +145,7 @@ def empty_db() -> dict:
                 "date": "1 December 2026",
                 "time": "Evening onwards",
                 "dress_code": "Festive / Ethnic",
-                "venue": "Hotel Banquet / Lawn, Rajgir",
+                "venue": "Groom's Residence, Bhagalpur",
             },
             {
                 "id": "ev_2",
@@ -364,13 +367,19 @@ if mode == "guest":
     st.subheader("📅 Wedding Dates & Schedule")
     ev1, ev2 = st.columns(2)
     with ev1:
+        bhagalpur_map_url = sanitize_url(stay.get("bhagalpur_home_maps_url", ""))
+        bhagalpur_home_title = stay.get("bhagalpur_home_name", "Groom's Residence (Bhagalpur)")
+        bhagalpur_home_addr = stay.get("bhagalpur_home_address", "Bhagalpur, Bihar")
+        bhagalpur_map_btn = f'<a class="maps-btn" href="{bhagalpur_map_url}" target="_blank">📍 Open Bhagalpur Home on Google Maps</a>' if bhagalpur_map_url else ""
         st.markdown(
-            """
-            <div class="location-card">
+            f"""
+            <div class="location-card" style="border-top-color:#B87A19;">
               <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">DAY 1 • 1 DECEMBER 2026</div>
               <div style="font-size:1.25rem;font-weight:700;color:#7C1D30;margin-top:2px;">💛 Haldi & Sangeet Ceremony</div>
               <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> Evening onwards</div>
               <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Festive / Ethnic</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">🏡 <b>Venue:</b> {bhagalpur_home_title} ({bhagalpur_home_addr})</div>
+              {bhagalpur_map_btn}
             </div>
             """,
             unsafe_allow_html=True,
@@ -378,11 +387,12 @@ if mode == "guest":
     with ev2:
         st.markdown(
             """
-            <div class="location-card">
+            <div class="location-card" style="border-top-color:#7C1D30;">
               <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">DAY 3 • 3 DECEMBER 2026</div>
               <div style="font-size:1.25rem;font-weight:700;color:#7C1D30;margin-top:2px;">💍 Wedding Ceremony & Baraat</div>
               <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> Night / Pheras</div>
               <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Royal / Traditional Indian</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">🎪 <b>Venue:</b> Wedding Lawn, Rajgir (1 km walk from guest hotel)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -460,22 +470,16 @@ if mode == "guest":
         c_mode, c_hub = st.columns(2)
         with c_mode:
             mode_options = [
-                "✈️ Flight / Airport",
-                "🚆 Train / Railway Station",
-                "🚗 By Road / Personal Vehicle to Rajgir",
-                "🏡 Groom's Residence in Bhagalpur First",
+                "✈️ Flight",
+                "🚆 Train",
             ]
             saved_hub = matched_guest.get("transit_hub", "") if matched_guest else ""
             default_mode_idx = 0
-            if any(k in saved_hub for k in ["Station", "RGD", "Junction", "Train", "Bakhtiyarpur"]):
+            if any(k in saved_hub for k in ["Train", "Station", "RGD", "Junction", "Exp", "🚆"]):
                 default_mode_idx = 1
-            elif any(k in saved_hub for k in ["Road", "Car", "Drive"]):
-                default_mode_idx = 2
-            elif "Bhagalpur" in saved_hub:
-                default_mode_idx = 3
 
             selected_mode = st.selectbox(
-                "How are you travelling? (Travel Gateway) *",
+                "How are you travelling? *",
                 mode_options,
                 index=default_mode_idx,
                 key="rsvp_mode_sel",
@@ -483,41 +487,32 @@ if mode == "guest":
 
         with c_hub:
             if "Flight" in selected_mode:
-                hub_choices = [
+                flight_choices = [
                     "✈️ Patna Airport (Jay Prakash Narayan Airport - PAT)",
                     "✈️ Gaya International Airport (GAY)",
                 ]
-            elif "Train" in selected_mode:
-                hub_choices = [
-                    "🚆 Rajgir Railway Station (RGD)",
-                    "🚆 Patna Junction (PNBE)",
-                    "🚆 Bakhtiyarpur Junction (BKP)",
-                    "🚆 Gaya Junction (GAYA)",
-                ]
-            elif "Road" in selected_mode:
-                hub_choices = [
-                    "🚗 Direct to Hotel in Rajgir (Self-drive / Taxi)",
-                    "🚗 Via Patna – Bakhtiyarpur 4-Lane Highway",
-                ]
+                default_flight_idx = 0
+                for i, fc in enumerate(flight_choices):
+                    if saved_hub and (saved_hub in fc or fc.startswith(saved_hub)):
+                        default_flight_idx = i
+                        break
+                selected_hub = st.selectbox(
+                    "Select Arrival Airport *",
+                    flight_choices,
+                    index=default_flight_idx,
+                    key="rsvp_flight_hub_sel",
+                )
             else:
-                hub_choices = [
-                    "🏡 Groom's Residence in Bhagalpur (Joining Baraat to Rajgir)",
-                ]
+                saved_train_note = saved_hub.replace("🚆", "").strip() if saved_hub.startswith("🚆") else (matched_guest.get("travel_mode_detail", "") if matched_guest else "")
+                selected_hub = st.text_input(
+                    "Train Details / Station / Train Name *",
+                    value=saved_train_note,
+                    placeholder="e.g. 12392 Shramjeevi Express / Patna Jn / Rajgir Station / Seat B3",
+                    key="rsvp_train_chat_in",
+                    help="Enter your train name/number or destination station",
+                )
 
-            default_hub_sub_idx = 0
-            for i, hc in enumerate(hub_choices):
-                if saved_hub and (saved_hub in hc or hc.startswith(saved_hub)):
-                    default_hub_sub_idx = i
-                    break
-
-            selected_hub = st.selectbox(
-                "Select Arrival Hub / Station *",
-                hub_choices,
-                index=default_hub_sub_idx,
-                key="rsvp_hub_sub_sel",
-            )
-
-        c_date, c_time = st.columns(2)
+        c_date, c_time, c_count = st.columns([1.5, 1.2, 1])
         with c_date:
             date_options = [
                 "1 December (Haldi & Sangeet Day)",
@@ -543,17 +538,6 @@ if mode == "guest":
                     pass
             arrival_time_val = st.time_input("Expected Arrival Time ⏰", value=default_t, key="rsvp_time_sel")
 
-        c_pickup, c_count = st.columns([1.5, 1])
-        with c_pickup:
-            saved_pick = matched_guest.get("pickup_coordination", "No, managing on my own") if matched_guest else "No, managing on my own"
-            pick_idx = 0 if "Yes" in saved_pick else 1
-            pickup_coord = st.radio(
-                "Need Pickup / Cab Coordination from Station/Airport?",
-                ["Yes, please coordinate pickup 🚕", "No, managing on my own 👍"],
-                index=pick_idx,
-                key="rsvp_pickup_sel",
-            )
-
         with c_count:
             guest_count = st.number_input(
                 "Total People Arriving 👥",
@@ -566,9 +550,9 @@ if mode == "guest":
         f_note1, f_note2 = st.columns(2)
         with f_note1:
             travel_mode_detail = st.text_input(
-                "Flight / Train # or Travel Note (Optional)",
+                "Additional Travel Note / Flight # (Optional)",
                 value=matched_guest.get("travel_mode_detail", "") if matched_guest else "",
-                placeholder="e.g. 6E-212 / 12392 Shramjeevi Exp / Driving by self",
+                placeholder="e.g. Flight 6E-212 / Traveling with family",
                 key="rsvp_note_in",
             )
         with f_note2:
@@ -579,10 +563,10 @@ if mode == "guest":
                 key="rsvp_demand_in",
             )
     else:
+        selected_mode = ""
         selected_hub = ""
         arrival_date_sel = ""
         arrival_time_val = None
-        pickup_coord = ""
         guest_count = 0
         travel_mode_detail = ""
         groom_demand = st.text_input(
@@ -602,8 +586,14 @@ if mode == "guest":
         else:
             time_str = arrival_time_val.strftime("%I:%M %p") if (is_yes and arrival_time_val) else ""
 
-            # Shorten hub name for clean display
-            clean_hub = selected_hub.split("(")[0].strip() if is_yes else ""
+            # Format hub name cleanly
+            if is_yes:
+                if "Flight" in selected_mode:
+                    clean_hub = selected_hub.split("(")[0].strip()
+                else:
+                    clean_hub = f"🚆 {selected_hub.strip()}" if selected_hub.strip() else "🚆 Train"
+            else:
+                clean_hub = ""
 
             target_guest = None
             for g in db["guests"]:
@@ -629,7 +619,7 @@ if mode == "guest":
                     "transit_hub": clean_hub if is_yes else "",
                     "arrival_date": arrival_date_sel if is_yes else "",
                     "arrival_time": time_str if is_yes else "",
-                    "pickup_coordination": pickup_coord if is_yes else "",
+                    "pickup_coordination": "",
                     "travel_mode_detail": travel_mode_detail.strip() if is_yes else "",
                     "groom_demand": groom_demand.strip(),
                     "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
@@ -690,10 +680,8 @@ else:
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
     
     # Hub categorizations
-    airport_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Airport", "PAT", "GAY"]))
-    station_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Station", "RGD", "Junction"]))
-    road_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Road", "Car", "Bhagalpur"]))
-    pickup_needed = sum(1 for g in confirmed if "Yes" in g.get("pickup_coordination", ""))
+    airport_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Airport", "PAT", "GAY", "Flight"]))
+    train_arrivals = sum(1 for g in confirmed if any(k in g.get("transit_hub", "") for k in ["Train", "Station", "RGD", "Junction", "Exp", "🚆"]))
 
     m1, m2, m3, m4 = st.columns(4)
     with m1:
@@ -711,7 +699,7 @@ else:
             f"""
             <div class="admin-kpi-card">
               <div class="admin-kpi-val" style="color:#2563EB;">{airport_arrivals}</div>
-              <div class="admin-kpi-label">✈️ Airport Arrivals (Patna/Gaya)</div>
+              <div class="admin-kpi-label">✈️ Flight Arrivals (Patna/Gaya)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -720,8 +708,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#B45309;">{station_arrivals}</div>
-              <div class="admin-kpi-label">🚆 Station Arrivals (Rajgir/Patna)</div>
+              <div class="admin-kpi-val" style="color:#B45309;">{train_arrivals}</div>
+              <div class="admin-kpi-label">🚆 Train Arrivals</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -730,8 +718,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#7C1D30;">{pickup_needed}</div>
-              <div class="admin-kpi-label">🚕 Pickup Coordination Needed</div>
+              <div class="admin-kpi-val" style="color:#7C1D30;">{len(pending)}</div>
+              <div class="admin-kpi-label">⏳ Pending Responses</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -754,7 +742,7 @@ else:
             with f_col2:
                 status_filter = st.selectbox("Filter RSVP Status:", ["All Guests", "Confirmed Only (✅)", "Pending Only (⏳)", "Declined (❌)"], key="logistics_status_f")
             with f_col3:
-                pickup_filter = st.selectbox("Pickup Coordination:", ["All", "Needs Pickup (🚕)", "Self Managed (👍)"], key="logistics_pickup_f")
+                travel_filter = st.selectbox("Filter Travel Mode:", ["All Travel Modes", "✈️ Flight Only", "🚆 Train Only"], key="logistics_travel_f")
 
             rows = []
             for g in db["guests"]:
@@ -772,9 +760,9 @@ else:
                     continue
                 if status_filter == "Declined (❌)" and is_att != "no":
                     continue
-                if pickup_filter == "Needs Pickup (🚕)" and "Yes" not in g.get("pickup_coordination", ""):
+                if travel_filter == "✈️ Flight Only" and not any(k in g.get("transit_hub", "") for k in ["Airport", "PAT", "GAY", "Flight"]):
                     continue
-                if pickup_filter == "Self Managed (👍)" and "No" not in g.get("pickup_coordination", ""):
+                if travel_filter == "🚆 Train Only" and not any(k in g.get("transit_hub", "") for k in ["Train", "Station", "Exp", "🚆"]):
                     continue
 
                 rows.append(
@@ -783,12 +771,11 @@ else:
                         "Mobile": g.get("phone", ""),
                         "RSVP Status": status_str,
                         "Headcount": g.get("guest_count", 0) if is_att == "yes" else 0,
-                        "Transit Hub / Station": g.get("transit_hub", ""),
+                        "Travel Mode & Details": g.get("transit_hub", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
-                        "Pickup Coordination": g.get("pickup_coordination", ""),
-                        "Flight/Train/Note": g.get("travel_mode_detail", ""),
-                        "Demand / Wishes for Groom": g.get("groom_demand", ""),
+                        "Additional Note": g.get("travel_mode_detail", ""),
+                        "Wishes for Groom": g.get("groom_demand", ""),
                         "Submitted At": g.get("submitted_at", "Not yet responded"),
                     }
                 )
@@ -801,10 +788,9 @@ else:
                     "Mobile": st.column_config.TextColumn("Mobile 📞"),
                     "RSVP Status": st.column_config.TextColumn("RSVP Status 📋"),
                     "Headcount": st.column_config.NumberColumn("Headcount 👥", format="%d"),
-                    "Transit Hub / Station": st.column_config.TextColumn("Transit Hub ✈️🚆"),
+                    "Travel Mode & Details": st.column_config.TextColumn("Transit / Station ✈️🚆"),
                     "Arrival Date": st.column_config.TextColumn("Arrival Date 📅"),
                     "Arrival Time": st.column_config.TextColumn("Expected Time ⏰"),
-                    "Pickup Coordination": st.column_config.TextColumn("Pickup Req 🚕"),
                 },
                 hide_index=True,
             )
@@ -822,18 +808,20 @@ else:
 
     # ---------------- TAB 2: WEDDING & VENUE SETTINGS ----------------
     with tab_settings:
-        st.markdown("##### ⚙️ Customize Wedding Locations & Hotel Maps")
+        st.markdown("##### ⚙️ Customize Wedding Locations & Google Maps Links")
         st.caption("Change any detail below. Clicking 'Save Settings' updates the site and your live Google Maps button instantly!")
 
         with st.form("settings_form"):
             s1, s2 = st.columns(2)
             with s1:
+                st.markdown("###### 💍 Wedding Overview & Couple Details")
                 title_in = st.text_input("Wedding / Couple Title", value=db["settings"].get("couple_title", "Wedding Celebration"))
                 sub_in = st.text_input("Subtitle", value=db["settings"].get("subtitle", "Shubh Vivah"))
                 dates_in = st.text_input("Date Range", value=db["settings"].get("date_range", "1 December – 3 December, 2026"))
                 city_in = st.text_input("City", value=db["settings"].get("city", "Rajgir, Bihar"))
 
             with s2:
+                st.markdown("###### 🏨 Guest Hotel in Rajgir")
                 hotel_n = st.text_input("Guest Hotel Name (Rajgir)", value=db["stay"].get("hotel_name", "Wedding Guest Hotel (Rajgir)"))
                 hotel_a = st.text_input("Hotel Address / Area in Rajgir", value=db["stay"].get("hotel_address", "Rajgir, Bihar"))
                 hotel_m = st.text_input(
@@ -843,26 +831,42 @@ else:
                 )
 
             st.markdown("---")
-            st.markdown("##### 🚶 Wedding Lawn & Baraat Procession Note")
-            lawn_t = st.text_input("Lawn Section Heading", value=db["stay"].get("lawn_title", "Wedding Lawn (Rajgir)"))
-            lawn_n = st.text_area(
-                "Walking Explanation Note",
-                value=db["stay"].get(
-                    "lawn_note",
-                    "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!",
-                ),
-                height=90,
-            )
+            b1, b2 = st.columns(2)
+            with b1:
+                st.markdown("###### 🏡 Day 1 Haldi & Sangeet Home (Bhagalpur)")
+                bhag_n = st.text_input("Bhagalpur Venue / Home Name", value=db["stay"].get("bhagalpur_home_name", "Groom's Residence (Bhagalpur)"))
+                bhag_a = st.text_input("Bhagalpur Home Address / Area", value=db["stay"].get("bhagalpur_home_address", "Bhagalpur, Bihar"))
+                bhag_m = st.text_input(
+                    "Bhagalpur Home Google Maps Link",
+                    value=db["stay"].get("bhagalpur_home_maps_url", "https://maps.google.com/?q=Bhagalpur"),
+                    help="Paste the Google Maps share link of the Groom's House in Bhagalpur",
+                )
+
+            with b2:
+                st.markdown("###### 🚶 Wedding Lawn & Baraat Procession Note (Rajgir)")
+                lawn_t = st.text_input("Lawn Section Heading", value=db["stay"].get("lawn_title", "Wedding Lawn (Rajgir)"))
+                lawn_n = st.text_area(
+                    "Walking Explanation Note",
+                    value=db["stay"].get(
+                        "lawn_note",
+                        "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!",
+                    ),
+                    height=90,
+                )
 
             save_settings_btn = st.form_submit_button("💾 Save All Settings", type="primary")
             if save_settings_btn:
                 clean_map_link = sanitize_url(hotel_m)
+                clean_bhag_link = sanitize_url(bhag_m)
                 db["settings"].update({"couple_title": title_in, "subtitle": sub_in, "date_range": dates_in, "city": city_in})
                 db["stay"].update(
                     {
                         "hotel_name": hotel_n,
                         "hotel_address": hotel_a,
                         "hotel_maps_url": clean_map_link,
+                        "bhagalpur_home_name": bhag_n,
+                        "bhagalpur_home_address": bhag_a,
+                        "bhagalpur_home_maps_url": clean_bhag_link,
                         "lawn_title": lawn_t,
                         "lawn_note": lawn_n,
                     }
@@ -871,18 +875,32 @@ else:
                 st.success("✅ Settings saved successfully! Changes are live.")
                 st.rerun()
 
-        # Live Google Maps Link Tester
+        # Live Google Maps Link Testers
         cur_map = sanitize_url(db["stay"].get("hotel_maps_url", ""))
-        if cur_map:
-            st.markdown(
-                f"""
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:12px 16px; border-radius:10px; margin-top:14px;">
-                  <b>🔍 Test Your Saved Hotel Map Link:</b> &nbsp;
-                  <a href="{cur_map}" target="_blank" class="maps-btn" style="margin-top:0;">📍 Click to Open Saved Hotel Map in New Tab</a>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+        cur_bhag_map = sanitize_url(db["stay"].get("bhagalpur_home_maps_url", ""))
+        t1, t2 = st.columns(2)
+        with t1:
+            if cur_map:
+                st.markdown(
+                    f"""
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:12px 16px; border-radius:10px; margin-top:10px;">
+                      <b>🏨 Test Hotel Map Link (Rajgir):</b><br>
+                      <a href="{cur_map}" target="_blank" class="maps-btn" style="margin-top:6px;">📍 Open Hotel Map</a>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+        with t2:
+            if cur_bhag_map:
+                st.markdown(
+                    f"""
+                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:12px 16px; border-radius:10px; margin-top:10px;">
+                      <b>🏡 Test Bhagalpur Home Map Link:</b><br>
+                      <a href="{cur_bhag_map}" target="_blank" class="maps-btn" style="margin-top:6px;">📍 Open Bhagalpur Map</a>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
     # ---------------- TAB 3: GUEST LIST & 1-CLICK WHATSAPP ----------------
     with tab_whatsapp:
