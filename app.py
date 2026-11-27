@@ -1,5 +1,4 @@
 import base64
-import io
 import json
 import os
 import re
@@ -18,45 +17,63 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Styling (Warm Indian Wedding Ivory, Maroon & Antique Gold)
+# Elegant Styling (Royal Maroon, Ivory & Antique Gold)
 # ---------------------------------------------------------------------------
 st.markdown(
     """
     <style>
       .stApp { background-color: #FDFBF7; color: #1F191A; }
+      
+      /* Hero Box */
       .hero-box {
-        background: linear-gradient(135deg, #5C1120 0%, #7C1D30 60%, #9A243C 100%);
+        background: linear-gradient(135deg, #5C1120 0%, #7C1D30 55%, #9A243C 100%);
         border: 2px solid #E5B24C;
-        border-radius: 18px;
-        padding: 2.2rem 1.6rem;
+        border-radius: 20px;
+        padding: 2.3rem 1.6rem;
         text-align: center;
         color: #FFFFFF;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 10px 25px rgba(92,17,32,0.15);
+        margin-bottom: 1.6rem;
+        box-shadow: 0 10px 28px rgba(92,17,32,0.15);
       }
-      .hero-box h1 { color: #FFFFFF; margin-bottom: 0.35rem; font-family: Georgia, serif; font-size: 2.4rem; font-weight: 700; }
-      .hero-sub { color: #FAE3A5; font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+      .hero-box h1 { color: #FFFFFF; margin-bottom: 0.35rem; font-family: Georgia, serif; font-size: 2.3rem; font-weight: 700; }
+      .hero-sub { color: #FAE3A5; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
       .welcome-pill {
         display: inline-block;
         background: rgba(255,255,255,0.14);
-        border: 1px solid rgba(250,227,165,0.5);
+        border: 1px solid rgba(250,227,165,0.55);
         border-radius: 14px;
         padding: 0.85rem 1.4rem;
         margin-top: 1rem;
         color: #FDF3D7;
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-style: italic;
         font-family: Georgia, serif;
       }
+      
+      /* Location & Event Cards */
       .location-card {
         background: #FFFFFF;
         border: 1px solid #F1E5D1;
         border-top: 4px solid #7C1D30;
         border-radius: 16px;
-        padding: 1.3rem 1.4rem;
+        padding: 1.4rem;
         margin-bottom: 1rem;
         box-shadow: 0 4px 14px rgba(124,29,48,0.06);
       }
+      
+      /* Admin Metric Cards */
+      .admin-kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 14px;
+        padding: 1.2rem 1rem;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      }
+      .admin-kpi-val { font-size: 1.8rem; font-weight: 800; color: #7C1D30; }
+      .admin-kpi-label { font-size: 0.82rem; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+      
+      /* Action Buttons */
       .wa-btn {
         display: inline-flex;
         align-items: center;
@@ -65,12 +82,13 @@ st.markdown(
         color: #FFFFFF !important;
         text-decoration: none !important;
         font-weight: 700;
-        padding: 0.55rem 1.1rem;
+        padding: 0.5rem 1rem;
         border-radius: 10px;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         transition: all 0.2s ease;
       }
       .wa-btn:hover { background-color: #1EB858; transform: translateY(-1px); }
+      
       .maps-btn {
         display: inline-flex;
         align-items: center;
@@ -80,10 +98,10 @@ st.markdown(
         border: 1px solid #F9D0D9;
         text-decoration: none !important;
         font-weight: 700;
-        padding: 0.5rem 1rem;
+        padding: 0.55rem 1.1rem;
         border-radius: 10px;
-        font-size: 0.88rem;
-        margin-top: 0.6rem;
+        font-size: 0.9rem;
+        margin-top: 0.7rem;
       }
       .maps-btn:hover { background-color: #FCE7EB; }
     </style>
@@ -91,55 +109,49 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ---------------------------------------------------------------------------
-# Default Schema
-# ---------------------------------------------------------------------------
 LOCAL_DATA_PATH = "data/wedding_data.json"
 DEFAULT_TEMPLATE = (
-    "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married, "
-    "and we would love for you to celebrate with us. Please check out the event details "
-    "and confirm your arrival and stay here: {invite_link}"
+    "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married in Bhagalpur, "
+    "and we would love for you to celebrate with us. Please check out the details and confirm your "
+    "arrival and stay here: {invite_link}"
 )
 
 
 def empty_db() -> dict:
     return {
         "settings": {
-            "couple_title": "Wedding Celebration",
+            "couple_title": "Brother's Wedding Celebration",
             "subtitle": "Shubh Vivah",
             "date_range": "1 December – 3 December, 2026",
-            "city": "Noida / Delhi NCR",
+            "city": "Bhagalpur, Bihar",
             "countdown_iso": "2026-12-01T10:00:00",
             "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
             "country_code": "91",
             "whatsapp_template": DEFAULT_TEMPLATE,
         },
         "stay": {
-            "hotel_name": "Hotel Radiant Palace (Guest Stay)",
-            "hotel_address": "Sector 62, Noida, Uttar Pradesh",
-            "hotel_maps_url": "https://maps.google.com/?q=Noida+Sector+62",
-            "venue_name": "The Royal Wedding Greens (Marriage Venue)",
-            "venue_address": "Main Event Lawn, Sector 128, Noida",
-            "venue_maps_url": "https://maps.google.com/?q=Noida+Sector+128",
+            "hotel_name": "Wedding Guest Hotel",
+            "hotel_address": "Bhagalpur, Bihar",
+            "hotel_maps_url": "https://maps.google.com/?q=Bhagalpur",
+            "lawn_title": "Groom's House & Wedding Lawn",
+            "lawn_note": "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!",
         },
         "events": [
             {
                 "id": "ev_1",
-                "name": "Haldi & Sangeet Ceremony",
+                "name": "Haldi & Sangeet",
                 "date": "1 December 2026",
-                "time": "05:00 PM onwards",
-                "dress_code": "Yellow / Festive Ethnic",
-                "venue": "Hotel Radiant Banquet Hall",
-                "maps_url": "https://maps.google.com/?q=Noida+Sector+62",
+                "time": "Evening onwards",
+                "dress_code": "Festive / Ethnic",
+                "venue": "Hotel / Family Lawn",
             },
             {
                 "id": "ev_2",
-                "name": "Wedding Ceremony & Reception",
+                "name": "Wedding & Baraat",
                 "date": "3 December 2026",
-                "time": "07:00 PM onwards",
-                "dress_code": "Traditional / Royal Indian",
-                "venue": "The Royal Wedding Greens",
-                "maps_url": "https://maps.google.com/?q=Noida+Sector+128",
+                "time": "Night / Pheras",
+                "dress_code": "Traditional Indian",
+                "venue": "Groom's Lawn (1 km walk from hotel)",
             },
         ],
         "guests": [],
@@ -147,11 +159,11 @@ def empty_db() -> dict:
 
 
 # ---------------------------------------------------------------------------
-# GitHub Persistence with Local JSON Fallback
+# GitHub Persistence (Automatic sync to GitHub repository)
 # ---------------------------------------------------------------------------
 def _github_config():
     token = st.secrets.get("GITHUB_TOKEN", "") if hasattr(st, "secrets") else ""
-    repo = st.secrets.get("GITHUB_REPO", "") if hasattr(st, "secrets") else ""
+    repo = st.secrets.get("GITHUB_REPO", "Atomic225/wedding-rsvp") if hasattr(st, "secrets") else "Atomic225/wedding-rsvp"
     branch = st.secrets.get("GITHUB_BRANCH", "main") if hasattr(st, "secrets") else "main"
     path = st.secrets.get("GITHUB_DATA_PATH", LOCAL_DATA_PATH) if hasattr(st, "secrets") else LOCAL_DATA_PATH
     return token, repo, branch, path
@@ -240,6 +252,13 @@ def extract_first_name(full_name: str) -> str:
     return parts[0] if parts else ""
 
 
+def sanitize_url(url: str) -> str:
+    url = (url or "").strip()
+    if url and not url.startswith(("http://", "https://")):
+        return "https://" + url
+    return url
+
+
 def build_invite_link(db: dict, guest: dict) -> str:
     base = (db["settings"].get("base_url") or "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app").rstrip("/")
     phone = guest.get("phone") or guest.get("id", "")
@@ -260,11 +279,11 @@ def build_whatsapp_url(db: dict, guest: dict) -> str:
 def get_admin_pin() -> str:
     if hasattr(st, "secrets") and "ADMIN_PIN" in st.secrets:
         return str(st.secrets["ADMIN_PIN"])
-    return "1234"
+    return "696969"
 
 
 # ---------------------------------------------------------------------------
-# Load Database (Always re-fetch to ensure multi-user freshness)
+# Load Database
 # ---------------------------------------------------------------------------
 db = load_db()
 st.session_state.db = db
@@ -273,13 +292,13 @@ params = st.query_params
 guest_param = params.get("guest", "")
 is_admin_route = params.get("admin", "") in ("1", "true", "yes")
 
-# Top Navigation: Guest vs Host Admin
+title_display = db['settings'].get('couple_title') or "Brother's Wedding Celebration"
 if guest_param and not is_admin_route:
     mode = "guest"
 else:
     col_brand, col_nav = st.columns([3, 2])
     with col_brand:
-        st.markdown(f"### ✦ {db['settings'].get('couple_title') or 'Wedding RSVP & Logistics'}")
+        st.markdown(f"### ✦ {title_display}")
     with col_nav:
         mode = st.radio(
             "View Mode",
@@ -304,12 +323,11 @@ if mode == "guest":
     s = db["settings"]
     stay = db["stay"]
 
-    # Welcome Banner
     first_name = matched_guest["first_name"] if matched_guest else ""
     welcome_line = (
         f"Welcome, {first_name}! We can't wait to celebrate with you!"
         if first_name
-        else "Welcome! Please confirm your attendance & arrival."
+        else "Welcome! Please confirm your attendance & arrival in Bhagalpur."
     )
 
     countdown_html = ""
@@ -327,12 +345,13 @@ if mode == "guest":
         except Exception:
             pass
 
+    hero_title = s.get('couple_title') or "Brother's Wedding Celebration"
     st.markdown(
         f"""
         <div class="hero-box">
           <div class="hero-sub">✦ {s.get('subtitle','Shubh Vivah')} ✦</div>
-          <h1>{s.get('couple_title','Wedding Celebration')}</h1>
-          <div style='color:#FAE3A5;margin-top:0.4rem;font-size:1.05rem;'>{s.get('date_range','1 – 3 December 2026')} • {s.get('city','Noida / Delhi NCR')}</div>
+          <h1>{hero_title}</h1>
+          <div style='color:#FAE3A5;margin-top:0.4rem;font-size:1.05rem;'>{s.get('date_range','1 – 3 December 2026')} • {s.get('city','Bhagalpur, Bihar')}</div>
           {countdown_html}
           <div class="welcome-pill">{welcome_line}</div>
         </div>
@@ -341,51 +360,62 @@ if mode == "guest":
     )
 
     # Key Events Schedule
-    st.subheader("📅 Wedding Events Schedule")
-    ev_cols = st.columns(len(db["events"]) if db["events"] else 1)
-    for idx, ev in enumerate(db["events"]):
-        with ev_cols[idx]:
-            map_btn = f'<a class="maps-btn" href="{ev.get("maps_url")}" target="_blank">📍 Venue on Google Maps</a>' if ev.get("maps_url") else ""
-            st.markdown(
-                f"""
-                <div class="location-card">
-                  <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;letter-spacing:0.05em;">{ev.get('date')}</div>
-                  <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">{ev.get('name')}</div>
-                  <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> {ev.get('time','')}</div>
-                  <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> {ev.get('dress_code','')}</div>
-                  <div style="font-size:0.92rem;color:#44403C;margin-top:4px;">📍 <b>Location:</b> {ev.get('venue','')}</div>
-                  {map_btn}
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+    st.subheader("📅 Wedding Dates & Schedule")
+    ev1, ev2 = st.columns(2)
+    with ev1:
+        st.markdown(
+            """
+            <div class="location-card">
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">DAY 1 • 1 DECEMBER 2026</div>
+              <div style="font-size:1.25rem;font-weight:700;color:#7C1D30;margin-top:2px;">💛 Haldi & Sangeet Ceremony</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> Evening onwards</div>
+              <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Yellow / Festive Ethnic</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with ev2:
+        st.markdown(
+            """
+            <div class="location-card">
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">DAY 3 • 3 DECEMBER 2026</div>
+              <div style="font-size:1.25rem;font-weight:700;color:#7C1D30;margin-top:2px;">💍 Wedding Ceremony & Baraat</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">⏰ <b>Time:</b> Night / Pheras</div>
+              <div style="font-size:0.92rem;color:#44403C;">👔 <b>Dress Code:</b> Royal / Traditional Indian</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    # Locations: Hotel (Where we stay) & Wedding Venue (Where marriage happens)
+    # Hotel & Walking Procession to Groom's Lawn
     st.markdown("<br>", unsafe_allow_html=True)
-    st.subheader("🏨 Hotel Stay & 🎪 Marriage Venue")
+    st.subheader("🏨 Hotel Stay & 🚶 Baraat Procession to Lawn")
     loc1, loc2 = st.columns(2)
     with loc1:
-        hotel_map = f'<a class="maps-btn" href="{stay.get("hotel_maps_url")}" target="_blank">📍 Hotel on Google Maps</a>' if stay.get("hotel_maps_url") else ""
+        hotel_map_url = sanitize_url(stay.get("hotel_maps_url", ""))
+        hotel_map_btn = f'<a class="maps-btn" href="{hotel_map_url}" target="_blank">📍 Open Hotel on Google Maps</a>' if hotel_map_url else ""
         st.markdown(
             f"""
             <div class="location-card" style="border-top-color:#B87A19;">
-              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">WHERE WE ARE STAYING</div>
-              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🏨 {stay.get('hotel_name') or 'Guest Hotel'}</div>
-              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('hotel_address','')}</div>
-              {hotel_map}
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#B87A19;font-weight:800;">WHERE EVERYONE ASSEMBLES & STAYS</div>
+              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🏨 {stay.get('hotel_name') or 'Wedding Guest Hotel'}</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('hotel_address','Bhagalpur, Bihar')}</div>
+              {hotel_map_btn}
             </div>
             """,
             unsafe_allow_html=True,
         )
     with loc2:
-        venue_map = f'<a class="maps-btn" href="{stay.get("venue_maps_url")}" target="_blank">📍 Wedding Venue on Google Maps</a>' if stay.get("venue_maps_url") else ""
+        lawn_display = stay.get('lawn_title') or "Groom's House & Wedding Lawn"
+        lawn_note_display = stay.get('lawn_note') or "The wedding ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!"
         st.markdown(
             f"""
             <div class="location-card" style="border-top-color:#7C1D30;">
-              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">WHERE THE MARRIAGE HAPPENS</div>
-              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🎪 {stay.get('venue_name') or 'Wedding Lawn / Venue'}</div>
-              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;">{stay.get('venue_address','')}</div>
-              {venue_map}
+              <div style="font-size:0.75rem;text-transform:uppercase;color:#7C1D30;font-weight:800;">WEDDING AT GROOM'S HOUSE / LAWN (1 KM WALK)</div>
+              <div style="font-size:1.2rem;font-weight:700;color:#7C1D30;margin-top:2px;">🎪 {lawn_display}</div>
+              <div style="font-size:0.92rem;color:#44403C;margin-top:6px;line-height:1.5;">
+                {lawn_note_display}
+              </div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -412,14 +442,14 @@ if mode == "guest":
 
         att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
         attending_choice = st.radio(
-            "Will you be joining us? *",
+            "Will you be joining us in Bhagalpur? *",
             ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
             index=att_default,
             horizontal=True,
         )
 
         st.markdown("---")
-        st.markdown("##### 🗓️ Arrival Details & Stay Destination")
+        st.markdown("##### 🗓️ Arrival Details & First Destination")
 
         c_date, c_time = st.columns([1.5, 1])
         with c_date:
@@ -437,10 +467,9 @@ if mode == "guest":
                     default_date_idx = i
                     break
 
-            arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx)
+            arrival_date_sel = st.selectbox("Arrival Date in Bhagalpur *", date_options, index=default_date_idx)
 
         with c_time:
-            # Native clock time picker
             default_t = time(12, 0)
             if matched_guest and matched_guest.get("arrival_time"):
                 try:
@@ -454,12 +483,12 @@ if mode == "guest":
         c_dest, c_count = st.columns([1.5, 1])
         with c_dest:
             destination_options = [
-                "🏨 Directly to the Hotel (Staying with us)",
-                "🎪 Directly to the Wedding Venue (For the event)",
+                "🏡 Groom's House (Brother's Residence) — Coming Home First",
+                "🏨 Directly to the Hotel / Stay (Staying at Hotel)",
             ]
             dest_saved = matched_guest.get("destination", "") if matched_guest else ""
-            dest_idx = 1 if "Venue" in dest_saved else 0
-            destination_sel = st.radio("Where are you coming first? *", destination_options, index=dest_idx)
+            dest_idx = 1 if "Hotel" in dest_saved else 0
+            destination_sel = st.radio("Where will you come first when you arrive in Bhagalpur? *", destination_options, index=dest_idx)
 
             if "Hotel" in destination_sel:
                 rooms_needed = st.number_input(
@@ -467,7 +496,7 @@ if mode == "guest":
                     min_value=0,
                     max_value=5,
                     value=int(matched_guest.get("rooms_needed") or 1) if matched_guest else 1,
-                    help="Set to 1 or 2 if you need a room booked at the hotel.",
+                    help="How many hotel rooms should we arrange for your stay?",
                 )
             else:
                 rooms_needed = 0
@@ -480,11 +509,19 @@ if mode == "guest":
                 value=int(matched_guest.get("guest_count") or 1) if matched_guest else 1,
             )
 
-        travel_note = st.text_input(
-            "Any travel note or arrival mode? (Optional)",
-            value=matched_guest.get("travel_note", "") if matched_guest else "",
-            placeholder="e.g. Coming by car / Shatabdi Express / Need hotel parking",
-        )
+        f_note1, f_note2 = st.columns(2)
+        with f_note1:
+            travel_note = st.text_input(
+                "Arrival Mode / Travel Note (Optional)",
+                value=matched_guest.get("travel_note", "") if matched_guest else "",
+                placeholder="e.g. Coming by train / Car / Bus",
+            )
+        with f_note2:
+            special_demand = st.text_input(
+                "Any special request or demand for the Groom? 🎁 (Optional)",
+                value=matched_guest.get("special_demand", "") if matched_guest else "",
+                placeholder="e.g. Song request for DJ / drink preference / room request",
+            )
 
         submitted = st.form_submit_button("Submit My RSVP", type="primary", use_container_width=True)
 
@@ -495,8 +532,8 @@ if mode == "guest":
             else:
                 is_yes = attending_choice.startswith("Yes")
                 time_str = arrival_time_val.strftime("%I:%M %p") if arrival_time_val else "12:00 PM"
+                first_dest = "Groom's House" if "Groom's House" in destination_sel else "Hotel"
 
-                # Find existing guest by phone or create new one
                 target_guest = None
                 for g in db["guests"]:
                     if clean_phone(g.get("phone", "")) == cleaned_p:
@@ -511,7 +548,6 @@ if mode == "guest":
                     }
                     db["guests"].append(target_guest)
 
-                # Update the guest record
                 target_guest.update(
                     {
                         "full_name": g_name.strip(),
@@ -521,57 +557,118 @@ if mode == "guest":
                         "guest_count": int(guest_count) if is_yes else 0,
                         "arrival_date": arrival_date_sel if is_yes else "",
                         "arrival_time": time_str if is_yes else "",
-                        "destination": "Hotel" if ("Hotel" in destination_sel and is_yes) else ("Wedding Venue" if is_yes else ""),
-                        "rooms_needed": int(rooms_needed) if (is_yes and "Hotel" in destination_sel) else 0,
+                        "destination": first_dest if is_yes else "",
+                        "rooms_needed": int(rooms_needed) if (is_yes and first_dest == "Hotel") else 0,
                         "travel_note": travel_note.strip() if is_yes else "",
+                        "special_demand": special_demand.strip() if is_yes else "",
                         "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
                     }
                 )
 
                 save_db(db)
-                st.success(f"🎉 Thank you, {target_guest['first_name']}! Your RSVP has been confirmed and saved.")
+                st.success(f"🎉 Thank you, {target_guest['first_name']}! Your response has been saved.")
                 if is_yes:
                     st.balloons()
                     st.info(
-                        f"📍 Destination noted: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
+                        f"📍 Destination: **{target_guest['destination']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
                     )
 
 
 # ===========================================================================
-# 2. HOST ADMIN DASHBOARD (/admin)
+# 2. BEAUTIFIED HOST ADMIN DASHBOARD (/admin)
 # ===========================================================================
 else:
     if not st.session_state.get("admin_unlocked"):
-        st.markdown("#### 🔒 Host Admin Login")
-        pin_try = st.text_input("Enter Host PIN", type="password")
-        if st.button("Unlock Dashboard", type="primary"):
-            if pin_try.strip() == get_admin_pin():
-                st.session_state.admin_unlocked = True
-                st.rerun()
-            else:
-                st.error("Incorrect PIN. (Default is 1234)")
-        st.caption("Default PIN is `1234`.")
+        st.markdown(
+            """
+            <div style="max-width: 420px; margin: 3rem auto; background: white; padding: 2rem; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); text-align: center;">
+              <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔒</div>
+              <h3 style="color: #7C1D30; margin-bottom: 0.5rem;">Host Admin Login</h3>
+              <p style="font-size: 0.88rem; color: #64748B;">Enter your 6-digit Host Passcode to view responses and manage invites.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        col_c1, col_c2, col_c3 = st.columns([1, 1.2, 1])
+        with col_c2:
+            pin_try = st.text_input("Enter Passcode", type="password", placeholder="6-digit passcode")
+            if st.button("Unlock Dashboard", type="primary", use_container_width=True):
+                if pin_try.strip() == get_admin_pin():
+                    st.session_state.admin_unlocked = True
+                    st.rerun()
+                else:
+                    st.error("Incorrect passcode.")
         st.stop()
 
-    # KPI Top Metrics Bar
+    # Admin Header & Metrics
+    st.markdown(
+        """
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #E2E8F0;">
+          <div>
+            <h2 style="color:#7C1D30; margin:0;">👑 Host Control Center</h2>
+            <div style="color:#64748B; font-size:0.9rem;">Bhagalpur Wedding Logistics & Guest RSVP Overview</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     confirmed = [g for g in db["guests"] if g.get("attending") == "yes"]
     declined = [g for g in db["guests"] if g.get("attending") == "no"]
     pending = [g for g in db["guests"] if not g.get("attending")]
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
     hotel_rooms = sum(int(g.get("rooms_needed") or 1) for g in confirmed if g.get("destination") == "Hotel")
-    venue_arrivals = sum(1 for g in confirmed if g.get("destination") == "Wedding Venue")
+    home_arrivals = sum(1 for g in confirmed if g.get("destination") == "Groom's House")
 
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Confirmed Headcount", f"{total_headcount} Guests", f"{len(confirmed)} RSVPs")
-    k2.metric("Hotel Rooms Needed", hotel_rooms, "Staying at Hotel")
-    k3.metric("Direct Venue Arrivals", venue_arrivals, "Marriage Venue")
-    k4.metric("Pending Responses", len(pending), f"{len(db['guests'])} Total in List")
+    m1, m2, m3, m4 = st.columns(4)
+    with m1:
+        st.markdown(
+            f"""
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val" style="color:#059669;">{total_headcount}</div>
+              <div class="admin-kpi-label">👥 Confirmed Headcount ({len(confirmed)} RSVPs)</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with m2:
+        st.markdown(
+            f"""
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val" style="color:#B45309;">{hotel_rooms}</div>
+              <div class="admin-kpi-label">🏨 Hotel Rooms Needed</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with m3:
+        st.markdown(
+            f"""
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val" style="color:#7C1D30;">{home_arrivals}</div>
+              <div class="admin-kpi-label">🏡 Groom's House Arrivals</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with m4:
+        st.markdown(
+            f"""
+            <div class="admin-kpi-card">
+              <div class="admin-kpi-val" style="color:#475569;">{len(pending)}</div>
+              <div class="admin-kpi-label">⏳ Pending Out of {len(db['guests'])} Guests</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
-    tab_logistics, tab_whatsapp, tab_settings = st.tabs(
-        ["📋 Live Logistics & Excel Export", "💬 Guest List & 1-Click WhatsApp", "⚙️ Wedding & Venue Settings"]
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    tab_logistics, tab_settings, tab_whatsapp = st.tabs(
+        ["📋 Live Logistics & Excel Export", "⚙️ Wedding & Venue Settings", "💬 Guest List & 1-Click WhatsApp"]
     )
 
-    # ---------------- TAB 1: LIVE LOGISTICS & EXCEL EXPORT ----------------
+    # ---------------- TAB 1: LIVE LOGISTICS ----------------
     with tab_logistics:
         st.markdown("##### 📊 Real-Time Guest Logistics Table")
 
@@ -585,30 +682,94 @@ else:
                         "Phone": g.get("phone", ""),
                         "RSVP Status": status_str,
                         "Headcount": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
+                        "First Destination": g.get("destination", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
-                        "Destination": g.get("destination", ""),
                         "Rooms Needed": g.get("rooms_needed", 0),
-                        "Travel Note": g.get("travel_note", ""),
+                        "Travel Mode": g.get("travel_note", ""),
+                        "Special Demand / Gift": g.get("special_demand", ""),
                         "Response Time": g.get("submitted_at", "Not yet responded"),
                     }
                 )
             df = pd.DataFrame(rows)
             st.dataframe(df, use_container_width=True)
 
-            # 1-Click Excel / CSV Download
             csv_data = df.to_csv(index=False).encode("utf-8")
             st.download_button(
-                label="📥 Download All Guest Logistics as Excel/CSV",
+                label="📥 Download All Guest Logistics as Excel/CSV (.csv)",
                 data=csv_data,
-                file_name=f"Wedding_Guest_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+                file_name=f"Bhagalpur_Wedding_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
                 mime="text/csv",
                 type="primary",
             )
         else:
-            st.info("No guests added yet. Go to the 'Guest List & 1-Click WhatsApp' tab to paste your guest list.")
+            st.info("No guests added yet. Go to 'Guest List & 1-Click WhatsApp' to paste your guests.")
 
-    # ---------------- TAB 2: GUEST LIST & 1-CLICK WHATSAPP ----------------
+    # ---------------- TAB 2: WEDDING & VENUE SETTINGS ----------------
+    with tab_settings:
+        st.markdown("##### ⚙️ Customize Wedding Locations & Hotel Maps")
+        st.caption("Change any detail below. Clicking 'Save Settings' updates the site and your live Google Maps button instantly!")
+
+        with st.form("settings_form"):
+            s1, s2 = st.columns(2)
+            with s1:
+                title_in = st.text_input("Wedding / Couple Title", value=db["settings"].get("couple_title", "Brother's Wedding Celebration"))
+                sub_in = st.text_input("Subtitle", value=db["settings"].get("subtitle", "Shubh Vivah"))
+                dates_in = st.text_input("Date Range", value=db["settings"].get("date_range", "1 December – 3 December, 2026"))
+                city_in = st.text_input("City", value=db["settings"].get("city", "Bhagalpur, Bihar"))
+
+            with s2:
+                hotel_n = st.text_input("Hotel Name (Where guests assemble & stay)", value=db["stay"].get("hotel_name", "Wedding Guest Hotel"))
+                hotel_a = st.text_input("Hotel Address / Area", value=db["stay"].get("hotel_address", "Bhagalpur, Bihar"))
+                hotel_m = st.text_input(
+                    "Hotel Google Maps Link",
+                    value=db["stay"].get("hotel_maps_url", "https://maps.google.com/?q=Bhagalpur"),
+                    help="Paste the Google Maps share link (e.g. https://maps.app.goo.gl/...)",
+                )
+
+            st.markdown("---")
+            st.markdown("##### 🚶 Wedding Lawn & Baraat Procession Note")
+            lawn_t = st.text_input("Lawn Section Heading", value=db["stay"].get("lawn_title", "Groom's House & Wedding Lawn"))
+            lawn_n = st.text_area(
+                "Walking Explanation Note",
+                value=db["stay"].get(
+                    "lawn_note",
+                    "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!",
+                ),
+                height=90,
+            )
+
+            save_settings_btn = st.form_submit_button("💾 Save All Settings", type="primary")
+            if save_settings_btn:
+                clean_map_link = sanitize_url(hotel_m)
+                db["settings"].update({"couple_title": title_in, "subtitle": sub_in, "date_range": dates_in, "city": city_in})
+                db["stay"].update(
+                    {
+                        "hotel_name": hotel_n,
+                        "hotel_address": hotel_a,
+                        "hotel_maps_url": clean_map_link,
+                        "lawn_title": lawn_t,
+                        "lawn_note": lawn_n,
+                    }
+                )
+                save_db(db)
+                st.success("✅ Settings saved successfully! Changes are live.")
+                st.rerun()
+
+        # Live Google Maps Link Tester
+        cur_map = sanitize_url(db["stay"].get("hotel_maps_url", ""))
+        if cur_map:
+            st.markdown(
+                f"""
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; padding:12px 16px; border-radius:10px; margin-top:14px;">
+                  <b>🔍 Test Your Saved Hotel Map Link:</b> &nbsp;
+                  <a href="{cur_map}" target="_blank" class="maps-btn" style="margin-top:0;">📍 Click to Open Saved Hotel Map in New Tab</a>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    # ---------------- TAB 3: GUEST LIST & 1-CLICK WHATSAPP ----------------
     with tab_whatsapp:
         st.markdown("##### 👥 Add Friends & Dispatch Personalized WhatsApp Invites")
 
@@ -646,6 +807,7 @@ else:
                                     "destination": "",
                                     "rooms_needed": 0,
                                     "travel_note": "",
+                                    "special_demand": "",
                                     "submitted_at": "",
                                 }
                             )
@@ -692,38 +854,3 @@ else:
                         st.rerun()
         else:
             st.info("No guests added yet. Paste names and numbers above.")
-
-    # ---------------- TAB 3: WEDDING & VENUE SETTINGS ----------------
-    with tab_settings:
-        st.markdown("##### ⚙️ Wedding Details & Locations")
-        with st.form("settings_form"):
-            s1, s2 = st.columns(2)
-            with s1:
-                title_in = st.text_input("Couple Title", value=db["settings"].get("couple_title", "Wedding Celebration"))
-                sub_in = st.text_input("Subtitle", value=db["settings"].get("subtitle", "Shubh Vivah"))
-                dates_in = st.text_input("Date Range", value=db["settings"].get("date_range", "1 December – 3 December, 2026"))
-                city_in = st.text_input("City", value=db["settings"].get("city", "Noida / Delhi NCR"))
-            with s2:
-                hotel_n = st.text_input("Hotel Name (Where we stay)", value=db["stay"].get("hotel_name", ""))
-                hotel_a = st.text_input("Hotel Address", value=db["stay"].get("hotel_address", ""))
-                hotel_m = st.text_input("Hotel Google Maps Link", value=db["stay"].get("hotel_maps_url", ""))
-                venue_n = st.text_input("Wedding Venue Name (Where marriage happens)", value=db["stay"].get("venue_name", ""))
-                venue_a = st.text_input("Wedding Venue Address", value=db["stay"].get("venue_address", ""))
-                venue_m = st.text_input("Wedding Venue Google Maps Link", value=db["stay"].get("venue_maps_url", ""))
-
-            save_settings_btn = st.form_submit_button("Save Wedding Settings", type="primary")
-            if save_settings_btn:
-                db["settings"].update({"couple_title": title_in, "subtitle": sub_in, "date_range": dates_in, "city": city_in})
-                db["stay"].update(
-                    {
-                        "hotel_name": hotel_n,
-                        "hotel_address": hotel_a,
-                        "hotel_maps_url": hotel_m,
-                        "venue_name": venue_n,
-                        "venue_address": venue_a,
-                        "venue_maps_url": venue_m,
-                    }
-                )
-                save_db(db)
-                st.success("Wedding settings updated!")
-                st.rerun()

@@ -1,40 +1,37 @@
 {
   "settings": {
-    "couple_title": "Wedding Celebration",
+    "couple_title": "Brother's Wedding Celebration",
     "subtitle": "Shubh Vivah",
     "date_range": "1 December – 3 December, 2026",
-    "city": "Noida / Delhi NCR",
+    "city": "Bhagalpur, Bihar",
     "countdown_iso": "2026-12-01T10:00:00",
     "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
     "country_code": "91",
-    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married, and we would love for you to celebrate with us. Please check out the event details and confirm your arrival and stay here: {invite_link}"
+    "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! My brother is getting married in Bhagalpur, and we would love for you to celebrate with us. Please check out the details and confirm your arrival and stay here: {invite_link}"
   },
   "stay": {
-    "hotel_name": "Hotel Radiant Palace (Guest Stay)",
-    "hotel_address": "Sector 62, Noida, Uttar Pradesh",
-    "hotel_maps_url": "https://maps.google.com/?q=Noida+Sector+62",
-    "venue_name": "The Royal Wedding Greens (Marriage Venue)",
-    "venue_address": "Main Event Lawn, Sector 128, Noida",
-    "venue_maps_url": "https://maps.google.com/?q=Noida+Sector+128"
+    "hotel_name": "Wedding Guest Hotel",
+    "hotel_address": "Bhagalpur, Bihar",
+    "hotel_maps_url": "https://maps.google.com/?q=Bhagalpur",
+    "lawn_title": "Groom's House & Wedding Lawn",
+    "lawn_note": "The marriage ceremony is at the Groom's House & Lawn, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel and we will walk together in the festive Baraat procession!"
   },
   "events": [
     {
       "id": "ev_1",
-      "name": "Haldi & Sangeet Ceremony",
+      "name": "Haldi & Sangeet",
       "date": "1 December 2026",
-      "time": "05:00 PM onwards",
-      "dress_code": "Yellow / Festive Ethnic",
-      "venue": "Hotel Radiant Banquet Hall",
-      "maps_url": "https://maps.google.com/?q=Noida+Sector+62"
+      "time": "Evening onwards",
+      "dress_code": "Festive / Ethnic",
+      "venue": "Hotel / Family Lawn"
     },
     {
       "id": "ev_2",
-      "name": "Wedding Ceremony & Reception",
+      "name": "Wedding & Baraat",
       "date": "3 December 2026",
-      "time": "07:00 PM onwards",
-      "dress_code": "Traditional / Royal Indian",
-      "venue": "The Royal Wedding Greens",
-      "maps_url": "https://maps.google.com/?q=Noida+Sector+128"
+      "time": "Night / Pheras",
+      "dress_code": "Traditional Indian",
+      "venue": "Groom's Lawn (1 km walk from hotel)"
     }
   ],
   "guests": []
