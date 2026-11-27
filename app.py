@@ -426,70 +426,114 @@ if mode == "guest":
     st.markdown("<br>", unsafe_allow_html=True)
     st.subheader("✍️ Quick RSVP & Attendance Confirmation")
 
-    with st.form("guest_rsvp_form"):
-        r1, r2 = st.columns(2)
-        with r1:
-            g_name = st.text_input(
-                "Your Full Name *",
-                value=matched_guest.get("full_name", "") if matched_guest else "",
-                placeholder="e.g. Rahul Sharma",
-            )
-        with r2:
-            g_phone = st.text_input(
-                "WhatsApp / Mobile Number *",
-                value=matched_guest.get("phone", "") if matched_guest else "",
-                placeholder="e.g. 9876543210",
-            )
-
-        att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
-        attending_choice = st.radio(
-            "Are you coming to celebrate with us? *",
-            ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
-            index=att_default,
-            horizontal=True,
+    r1, r2 = st.columns(2)
+    with r1:
+        g_name = st.text_input(
+            "Your Full Name *",
+            value=matched_guest.get("full_name", "") if matched_guest else "",
+            placeholder="e.g. Rahul Sharma",
+            key="rsvp_name_in",
+        )
+    with r2:
+        g_phone = st.text_input(
+            "WhatsApp / Mobile Number *",
+            value=matched_guest.get("phone", "") if matched_guest else "",
+            placeholder="e.g. 9876543210",
+            key="rsvp_phone_in",
         )
 
-        st.markdown("---")
-        st.markdown("##### ✈️🚆 Arrival Transit Hub & Schedule")
+    att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
+    attending_choice = st.radio(
+        "Are you coming to celebrate with us? *",
+        ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
+        index=att_default,
+        horizontal=True,
+        key="rsvp_attending_choice",
+    )
 
-        c_hub, c_date = st.columns(2)
-        with c_hub:
-            hub_options = [
-                "✈️ Patna Airport (Jay Prakash Narayan Airport - PAT)",
-                "✈️ Gaya Airport (GAY)",
-                "🚆 Rajgir Railway Station (RGD)",
-                "🚆 Patna Junction / Bakhtiyarpur Station",
-                "🚗 Direct by Road / Car to Rajgir",
-                "🏡 Groom's Residence in Bhagalpur first",
+    is_yes = attending_choice.startswith("Yes")
+
+    if is_yes:
+        st.markdown("---")
+        st.markdown("##### ✈️🚆 Travel Mode & Expected Arrival Schedule")
+
+        c_mode, c_hub = st.columns(2)
+        with c_mode:
+            mode_options = [
+                "✈️ Flight / Airport",
+                "🚆 Train / Railway Station",
+                "🚗 By Road / Personal Vehicle to Rajgir",
+                "🏡 Groom's Residence in Bhagalpur First",
             ]
             saved_hub = matched_guest.get("transit_hub", "") if matched_guest else ""
-            default_hub_idx = 0
-            for i, h in enumerate(hub_options):
-                if saved_hub and (saved_hub in h or h.startswith(saved_hub)):
-                    default_hub_idx = i
+            default_mode_idx = 0
+            if any(k in saved_hub for k in ["Station", "RGD", "Junction", "Train", "Bakhtiyarpur"]):
+                default_mode_idx = 1
+            elif any(k in saved_hub for k in ["Road", "Car", "Drive"]):
+                default_mode_idx = 2
+            elif "Bhagalpur" in saved_hub:
+                default_mode_idx = 3
+
+            selected_mode = st.selectbox(
+                "How are you travelling? (Travel Gateway) *",
+                mode_options,
+                index=default_mode_idx,
+                key="rsvp_mode_sel",
+            )
+
+        with c_hub:
+            if "Flight" in selected_mode:
+                hub_choices = [
+                    "✈️ Patna Airport (Jay Prakash Narayan Airport - PAT)",
+                    "✈️ Gaya International Airport (GAY)",
+                ]
+            elif "Train" in selected_mode:
+                hub_choices = [
+                    "🚆 Rajgir Railway Station (RGD)",
+                    "🚆 Patna Junction (PNBE)",
+                    "🚆 Bakhtiyarpur Junction (BKP)",
+                    "🚆 Gaya Junction (GAYA)",
+                ]
+            elif "Road" in selected_mode:
+                hub_choices = [
+                    "🚗 Direct to Hotel in Rajgir (Self-drive / Taxi)",
+                    "🚗 Via Patna – Bakhtiyarpur 4-Lane Highway",
+                ]
+            else:
+                hub_choices = [
+                    "🏡 Groom's Residence in Bhagalpur (Joining Baraat to Rajgir)",
+                ]
+
+            default_hub_sub_idx = 0
+            for i, hc in enumerate(hub_choices):
+                if saved_hub and (saved_hub in hc or hc.startswith(saved_hub)):
+                    default_hub_sub_idx = i
                     break
 
-            transit_hub_sel = st.selectbox("Where will you arrive / Transit Hub? *", hub_options, index=default_hub_idx)
+            selected_hub = st.selectbox(
+                "Select Arrival Hub / Station *",
+                hub_choices,
+                index=default_hub_sub_idx,
+                key="rsvp_hub_sub_sel",
+            )
 
+        c_date, c_time = st.columns(2)
         with c_date:
             date_options = [
-                "30 November (Early Arrival)",
                 "1 December (Haldi & Sangeet Day)",
-                "2 December (Day Before Wedding)",
-                "3 December (Wedding Day)",
+                "2 December (Pre-Wedding Day)",
+                "3 December (Wedding & Baraat Day)",
+                "30 November (Early Arrival)",
                 "Other / Day Visit",
             ]
             saved_date = matched_guest.get("arrival_date", "") if matched_guest else ""
-            default_date_idx = 1
+            default_date_idx = 0
             for i, opt in enumerate(date_options):
                 if saved_date and (saved_date in opt or opt.startswith(saved_date)):
                     default_date_idx = i
                     break
+            arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx, key="rsvp_date_sel")
 
-            arrival_date_sel = st.selectbox("Arrival Date *", date_options, index=default_date_idx)
-
-        # Dynamic Expected Time and Transit details
-        c_time, c_pickup, c_count = st.columns([1.2, 1.2, 1])
         with c_time:
             default_t = time(12, 0)
             if matched_guest and matched_guest.get("arrival_time"):
@@ -497,23 +541,26 @@ if mode == "guest":
                     default_t = datetime.strptime(matched_guest.get("arrival_time"), "%I:%M %p").time()
                 except Exception:
                     pass
-            arrival_time_val = st.time_input("Expected Arrival Time ⏰", value=default_t)
+            arrival_time_val = st.time_input("Expected Arrival Time ⏰", value=default_t, key="rsvp_time_sel")
 
+        c_pickup, c_count = st.columns([1.5, 1])
         with c_pickup:
             saved_pick = matched_guest.get("pickup_coordination", "No, managing on my own") if matched_guest else "No, managing on my own"
             pick_idx = 0 if "Yes" in saved_pick else 1
             pickup_coord = st.radio(
-                "Need Pickup / Cab Coordination?",
-                ["Yes, please coordinate pickup", "No, managing on my own"],
+                "Need Pickup / Cab Coordination from Station/Airport?",
+                ["Yes, please coordinate pickup 🚕", "No, managing on my own 👍"],
                 index=pick_idx,
+                key="rsvp_pickup_sel",
             )
 
         with c_count:
             guest_count = st.number_input(
-                "Total People Arriving",
+                "Total People Arriving 👥",
                 min_value=1,
                 max_value=10,
                 value=int(matched_guest.get("guest_count") or 1) if matched_guest else 1,
+                key="rsvp_count_sel",
             )
 
         f_note1, f_note2 = st.columns(2)
@@ -521,66 +568,81 @@ if mode == "guest":
             travel_mode_detail = st.text_input(
                 "Flight / Train # or Travel Note (Optional)",
                 value=matched_guest.get("travel_mode_detail", "") if matched_guest else "",
-                placeholder="e.g. 6E-212 / Vande Bharat / Driving by self",
+                placeholder="e.g. 6E-212 / 12392 Shramjeevi Exp / Driving by self",
+                key="rsvp_note_in",
             )
         with f_note2:
             groom_demand = st.text_input(
                 "Wishes & Fun Demand for the Groom 🎁 (Optional)",
                 value=matched_guest.get("groom_demand", "") if matched_guest else "",
                 placeholder="e.g. Specific DJ song / drink preference / excited to dance!",
+                key="rsvp_demand_in",
+            )
+    else:
+        selected_hub = ""
+        arrival_date_sel = ""
+        arrival_time_val = None
+        pickup_coord = ""
+        guest_count = 0
+        travel_mode_detail = ""
+        groom_demand = st.text_input(
+            "Wishes for the Couple (Optional)",
+            value=matched_guest.get("groom_demand", "") if matched_guest else "",
+            placeholder="Send your warm wishes to the couple!",
+            key="rsvp_demand_decline",
+        )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    submitted = st.button("💌 Submit My RSVP", type="primary", use_container_width=True, key="submit_rsvp_btn")
+
+    if submitted:
+        cleaned_p = clean_phone(g_phone)
+        if not g_name.strip() or len(cleaned_p) < 7:
+            st.error("Please provide both your name and a valid 10-digit mobile number.")
+        else:
+            time_str = arrival_time_val.strftime("%I:%M %p") if (is_yes and arrival_time_val) else ""
+
+            # Shorten hub name for clean display
+            clean_hub = selected_hub.split("(")[0].strip() if is_yes else ""
+
+            target_guest = None
+            for g in db["guests"]:
+                if clean_phone(g.get("phone", "")) == cleaned_p:
+                    target_guest = g
+                    break
+
+            if not target_guest:
+                target_guest = {
+                    "id": f"g_{int(datetime.now().timestamp())}",
+                    "phone": cleaned_p,
+                    "wa_sent": False,
+                }
+                db["guests"].append(target_guest)
+
+            target_guest.update(
+                {
+                    "full_name": g_name.strip(),
+                    "first_name": extract_first_name(g_name.strip()),
+                    "phone": cleaned_p,
+                    "attending": "yes" if is_yes else "no",
+                    "guest_count": int(guest_count) if is_yes else 0,
+                    "transit_hub": clean_hub if is_yes else "",
+                    "arrival_date": arrival_date_sel if is_yes else "",
+                    "arrival_time": time_str if is_yes else "",
+                    "pickup_coordination": pickup_coord if is_yes else "",
+                    "travel_mode_detail": travel_mode_detail.strip() if is_yes else "",
+                    "groom_demand": groom_demand.strip(),
+                    "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
+                }
             )
 
-        submitted = st.form_submit_button("Submit My RSVP", type="primary", use_container_width=True)
-
-        if submitted:
-            cleaned_p = clean_phone(g_phone)
-            if not g_name.strip() or len(cleaned_p) < 7:
-                st.error("Please provide both your name and a valid 10-digit mobile number.")
-            else:
-                is_yes = attending_choice.startswith("Yes")
-                time_str = arrival_time_val.strftime("%I:%M %p") if arrival_time_val else "12:00 PM"
-
-                # Shorten hub name for clean display
-                clean_hub = transit_hub_sel.split("(")[0].strip()
-
-                target_guest = None
-                for g in db["guests"]:
-                    if clean_phone(g.get("phone", "")) == cleaned_p:
-                        target_guest = g
-                        break
-
-                if not target_guest:
-                    target_guest = {
-                        "id": f"g_{int(datetime.now().timestamp())}",
-                        "phone": cleaned_p,
-                        "wa_sent": False,
-                    }
-                    db["guests"].append(target_guest)
-
-                target_guest.update(
-                    {
-                        "full_name": g_name.strip(),
-                        "first_name": extract_first_name(g_name.strip()),
-                        "phone": cleaned_p,
-                        "attending": "yes" if is_yes else "no",
-                        "guest_count": int(guest_count) if is_yes else 0,
-                        "transit_hub": clean_hub if is_yes else "",
-                        "arrival_date": arrival_date_sel if is_yes else "",
-                        "arrival_time": time_str if is_yes else "",
-                        "pickup_coordination": pickup_coord if is_yes else "",
-                        "travel_mode_detail": travel_mode_detail.strip() if is_yes else "",
-                        "groom_demand": groom_demand.strip() if is_yes else "",
-                        "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
-                    }
+            save_db(db)
+            st.success(f"🎉 Thank you, {target_guest['first_name']}! Your response has been saved.")
+            if is_yes:
+                st.balloons()
+                st.info(
+                    f"📍 Arrival noted at **{target_guest['transit_hub']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
                 )
-
-                save_db(db)
-                st.success(f"🎉 Thank you, {target_guest['first_name']}! Your response has been saved.")
-                if is_yes:
-                    st.balloons()
-                    st.info(
-                        f"📍 Arrival noted at **{target_guest['transit_hub']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
-                    )
 
 
 # ===========================================================================
@@ -686,15 +748,41 @@ else:
         st.markdown("##### 📊 Real-Time Guest Logistics Table")
 
         if db["guests"]:
+            f_col1, f_col2, f_col3 = st.columns([2, 1.5, 1.5])
+            with f_col1:
+                search_query = st.text_input("🔍 Search guest by name or phone:", placeholder="Type name or phone number...", key="logistics_search")
+            with f_col2:
+                status_filter = st.selectbox("Filter RSVP Status:", ["All Guests", "Confirmed Only (✅)", "Pending Only (⏳)", "Declined (❌)"], key="logistics_status_f")
+            with f_col3:
+                pickup_filter = st.selectbox("Pickup Coordination:", ["All", "Needs Pickup (🚕)", "Self Managed (👍)"], key="logistics_pickup_f")
+
             rows = []
             for g in db["guests"]:
-                status_str = "✅ Confirmed" if g.get("attending") == "yes" else ("❌ Cannot Come" if g.get("attending") == "no" else "⏳ Pending")
+                is_att = g.get("attending")
+                status_str = "✅ Confirmed" if is_att == "yes" else ("❌ Declined" if is_att == "no" else "⏳ Pending")
+
+                # Filter checks
+                if search_query:
+                    q = search_query.strip().lower()
+                    if q not in g.get("full_name", "").lower() and q not in g.get("phone", ""):
+                        continue
+                if status_filter == "Confirmed Only (✅)" and is_att != "yes":
+                    continue
+                if status_filter == "Pending Only (⏳)" and is_att is not None:
+                    continue
+                if status_filter == "Declined (❌)" and is_att != "no":
+                    continue
+                if pickup_filter == "Needs Pickup (🚕)" and "Yes" not in g.get("pickup_coordination", ""):
+                    continue
+                if pickup_filter == "Self Managed (👍)" and "No" not in g.get("pickup_coordination", ""):
+                    continue
+
                 rows.append(
                     {
                         "Guest Name": g.get("full_name", ""),
                         "Mobile": g.get("phone", ""),
                         "RSVP Status": status_str,
-                        "Headcount": g.get("guest_count", 0) if g.get("attending") == "yes" else 0,
+                        "Headcount": g.get("guest_count", 0) if is_att == "yes" else 0,
                         "Transit Hub / Station": g.get("transit_hub", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
@@ -704,12 +792,26 @@ else:
                         "Submitted At": g.get("submitted_at", "Not yet responded"),
                     }
                 )
+
             df = pd.DataFrame(rows)
-            st.dataframe(df, use_container_width=True)
+            st.dataframe(
+                df,
+                use_container_width=True,
+                column_config={
+                    "Mobile": st.column_config.TextColumn("Mobile 📞"),
+                    "RSVP Status": st.column_config.TextColumn("RSVP Status 📋"),
+                    "Headcount": st.column_config.NumberColumn("Headcount 👥", format="%d"),
+                    "Transit Hub / Station": st.column_config.TextColumn("Transit Hub ✈️🚆"),
+                    "Arrival Date": st.column_config.TextColumn("Arrival Date 📅"),
+                    "Arrival Time": st.column_config.TextColumn("Expected Time ⏰"),
+                    "Pickup Coordination": st.column_config.TextColumn("Pickup Req 🚕"),
+                },
+                hide_index=True,
+            )
 
             csv_data = df.to_csv(index=False).encode("utf-8")
             st.download_button(
-                label="📥 Download All Guest Logistics as Excel/CSV (.csv)",
+                label="📥 Download Filtered Logistics as Excel/CSV (.csv)",
                 data=csv_data,
                 file_name=f"Rajgir_Wedding_Logistics_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
                 mime="text/csv",
