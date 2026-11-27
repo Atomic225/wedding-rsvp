@@ -238,10 +238,14 @@ def filter_pending_guests(
 # ---------------------------------------------------------------------------
 # WhatsApp Web Automation (Playwright Persistent Profile)
 # ---------------------------------------------------------------------------
-def wait_for_whatsapp_login(page: Any, timeout_sec: int = 120) -> bool:
+def wait_for_whatsapp_login(page: Any, timeout_sec: int = 300) -> bool:
     """Wait until WhatsApp Web chat list loads (user scans QR code if first run)."""
-    print(f"{C.CYAN}Opening WhatsApp Web...{C.RESET}")
+    print(f"{C.CYAN}Opening WhatsApp Web in Chrome...{C.RESET}", flush=True)
     page.goto("https://web.whatsapp.com", wait_until="domcontentloaded", timeout=60000)
+    try:
+        page.bring_to_front()
+    except Exception:
+        pass
 
     logged_in_selectors = [
         '#pane-side',
@@ -425,8 +429,8 @@ def main() -> None:
         context = p.chromium.launch_persistent_context(
             user_data_dir=str(args.profile.resolve()),
             headless=False,
-            viewport={"width": 1280, "height": 820},
-            args=["--disable-blink-features=AutomationControlled"],
+            args=["--start-maximized", "--disable-blink-features=AutomationControlled"],
+            no_viewport=True,
         )
         page = context.pages[0] if context.pages else context.new_page()
 
