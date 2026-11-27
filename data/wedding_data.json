@@ -3,15 +3,15 @@
     "couple_title": "Wedding Celebration",
     "subtitle": "Shubh Vivah",
     "date_range": "1 December – 3 December, 2026",
-    "city": "Rajgir, Bihar",
+    "city": "Sabalpur, Rajgir, Nalanda, Bihar",
     "countdown_iso": "2026-12-01T10:00:00",
     "base_url": "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app",
     "country_code": "91",
     "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
   },
   "stay": {
-    "hotel_name": "Hotel Glory Grand",
-    "hotel_address": "Rajgir, Bihar",
+    "hotel_name": "Hotel Glory Grand, Rajgir",
+    "hotel_address": "Rajgir, Nalanda, Bihar",
     "hotel_maps_url": "https://maps.app.goo.gl/csn4bV6QU2r1TEEr7",
     "lawn_title": "Wedding Lawn (Rajgir)",
     "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk/drive together in the festive Baraat procession!"
