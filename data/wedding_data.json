@@ -10,11 +10,11 @@
     "whatsapp_template": "Hey {first_name}! 🥂 The wedding bells are ringing! You are warmly invited to celebrate the wedding with us in Rajgir. Please check out the schedule and confirm your arrival and stay here: {invite_link}"
   },
   "stay": {
-    "hotel_name": "Wedding Guest Hotel (Rajgir)",
+    "hotel_name": "Hotel Glory Grand",
     "hotel_address": "Rajgir, Bihar",
-    "hotel_maps_url": "https://maps.google.com/?q=Rajgir",
+    "hotel_maps_url": "https://maps.app.goo.gl/csn4bV6QU2r1TEEr7",
     "lawn_title": "Wedding Lawn (Rajgir)",
-    "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk together in the festive Baraat procession!"
+    "lawn_note": "The marriage ceremony is at the Wedding Lawn in Rajgir, which is just 1 km walking distance from the hotel. Everyone will gather at the hotel in Rajgir and we will walk/drive together in the festive Baraat procession!"
   },
   "events": [
     {
