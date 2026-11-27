@@ -37,21 +37,5 @@
       "maps_url": "https://maps.google.com/?q=Noida+Sector+128"
     }
   ],
-  "guests": [
-    {
-      "id": "g_1795801206_0",
-      "full_name": "rishuroy",
-      "first_name": "rishuroy",
-      "phone": "9229247588",
-      "wa_sent": false,
-      "attending": null,
-      "guest_count": 1,
-      "arrival_date": "",
-      "arrival_time": "",
-      "destination": "",
-      "rooms_needed": 0,
-      "travel_note": "",
-      "submitted_at": ""
-    }
-  ]
+  "guests": []
 }
