@@ -34,5 +34,22 @@
       "venue": "Wedding Lawn, Rajgir (1 km walk from hotel)"
     }
   ],
-  "guests": []
+  "guests": [
+    {
+      "id": "g_1795803461_0",
+      "full_name": "subham kumar",
+      "first_name": "subham",
+      "phone": "9229247588",
+      "wa_sent": false,
+      "attending": null,
+      "guest_count": 1,
+      "arrival_date": "",
+      "arrival_time": "",
+      "destination": "",
+      "rooms_needed": 0,
+      "travel_note": "",
+      "special_demand": "",
+      "submitted_at": ""
+    }
+  ]
 }
