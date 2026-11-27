@@ -452,20 +452,34 @@ if mode == "guest":
             key="rsvp_phone_in",
         )
 
-    att_default = 0 if (not matched_guest or matched_guest.get("attending") != "no") else 1
+    att_saved = matched_guest.get("attending") if matched_guest else None
+    if att_saved == "yes":
+        att_default = 0
+    elif att_saved == "maybe":
+        att_default = 1
+    elif att_saved == "no":
+        att_default = 2
+    else:
+        att_default = 0
+
     attending_choice = st.radio(
         "Are you coming to celebrate with us? *",
-        ["Yes, count me in! 🎉", "Sorry, cannot make it 🤍"],
+        ["Yes, count me in! 🎉", "Maybe / Tentative 🤔", "Sorry, cannot make it 🤍"],
         index=att_default,
         horizontal=True,
         key="rsvp_attending_choice",
     )
 
-    is_yes = attending_choice.startswith("Yes")
+    is_attending = not attending_choice.startswith("Sorry")
+    is_definite_yes = attending_choice.startswith("Yes")
+    is_maybe = attending_choice.startswith("Maybe")
 
-    if is_yes:
+    if is_attending:
+        sched_title = "##### ✈️🚆 Travel Mode & Expected Arrival Schedule"
+        if is_maybe:
+            sched_title += " (Tentative)"
         st.markdown("---")
-        st.markdown("##### ✈️🚆 Travel Mode & Expected Arrival Schedule")
+        st.markdown(sched_title)
 
         c_mode, c_hub = st.columns(2)
         with c_mode:
@@ -550,9 +564,9 @@ if mode == "guest":
         f_note1, f_note2 = st.columns(2)
         with f_note1:
             travel_mode_detail = st.text_input(
-                "Additional Travel Note / Flight # (Optional)",
+                "Flight / Train # or Travel Note / Any Special Request or Needs? (Optional)",
                 value=matched_guest.get("travel_mode_detail", "") if matched_guest else "",
-                placeholder="e.g. Flight 6E-212 / Traveling with family",
+                placeholder="e.g. 6E-212 / 12392 Shramjeevi Exp / Need ground floor room / pure veg food",
                 key="rsvp_note_in",
             )
         with f_note2:
@@ -584,10 +598,10 @@ if mode == "guest":
         if not g_name.strip() or len(cleaned_p) < 7:
             st.error("Please provide both your name and a valid 10-digit mobile number.")
         else:
-            time_str = arrival_time_val.strftime("%I:%M %p") if (is_yes and arrival_time_val) else ""
+            time_str = arrival_time_val.strftime("%I:%M %p") if (is_attending and arrival_time_val) else ""
 
             # Format hub name cleanly
-            if is_yes:
+            if is_attending:
                 if "Flight" in selected_mode:
                     clean_hub = selected_hub.split("(")[0].strip()
                 else:
@@ -609,18 +623,20 @@ if mode == "guest":
                 }
                 db["guests"].append(target_guest)
 
+            att_val = "yes" if is_definite_yes else ("maybe" if is_maybe else "no")
+
             target_guest.update(
                 {
                     "full_name": g_name.strip(),
                     "first_name": extract_first_name(g_name.strip()),
                     "phone": cleaned_p,
-                    "attending": "yes" if is_yes else "no",
-                    "guest_count": int(guest_count) if is_yes else 0,
-                    "transit_hub": clean_hub if is_yes else "",
-                    "arrival_date": arrival_date_sel if is_yes else "",
-                    "arrival_time": time_str if is_yes else "",
+                    "attending": att_val,
+                    "guest_count": int(guest_count) if is_attending else 0,
+                    "transit_hub": clean_hub if is_attending else "",
+                    "arrival_date": arrival_date_sel if is_attending else "",
+                    "arrival_time": time_str if is_attending else "",
                     "pickup_coordination": "",
-                    "travel_mode_detail": travel_mode_detail.strip() if is_yes else "",
+                    "travel_mode_detail": travel_mode_detail.strip() if is_attending else "",
                     "groom_demand": groom_demand.strip(),
                     "submitted_at": datetime.now().strftime("%d %b, %I:%M %p"),
                 }
@@ -628,11 +644,17 @@ if mode == "guest":
 
             save_db(db)
             st.success(f"🎉 Thank you, {target_guest['first_name']}! Your response has been saved.")
-            if is_yes:
+            if is_definite_yes:
                 st.balloons()
                 st.info(
                     f"📍 Arrival noted at **{target_guest['transit_hub']}** on **{target_guest['arrival_date']}** at **{target_guest['arrival_time']}**."
                 )
+            elif is_maybe:
+                st.info(
+                    f"🤔 We've noted that you might join us! Your tentative arrival is saved for **{target_guest['arrival_date']}**."
+                )
+            else:
+                st.info("🤍 Thank you for letting us know! We will miss celebrating with you.")
 
 
 # ===========================================================================
@@ -675,6 +697,7 @@ else:
     )
 
     confirmed = [g for g in db["guests"] if g.get("attending") == "yes"]
+    maybe_guests = [g for g in db["guests"] if g.get("attending") == "maybe"]
     declined = [g for g in db["guests"] if g.get("attending") == "no"]
     pending = [g for g in db["guests"] if not g.get("attending")]
     total_headcount = sum(int(g.get("guest_count") or 1) for g in confirmed)
@@ -718,8 +741,8 @@ else:
         st.markdown(
             f"""
             <div class="admin-kpi-card">
-              <div class="admin-kpi-val" style="color:#7C1D30;">{len(pending)}</div>
-              <div class="admin-kpi-label">⏳ Pending Responses</div>
+              <div class="admin-kpi-val" style="color:#D97706;">{len(maybe_guests)} <span style="font-size:1.05rem;color:#64748B;">/ {len(pending)}</span></div>
+              <div class="admin-kpi-label">🤔 Maybe ({len(maybe_guests)}) • ⏳ Pending ({len(pending)})</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -740,14 +763,14 @@ else:
             with f_col1:
                 search_query = st.text_input("🔍 Search guest by name or phone:", placeholder="Type name or phone number...", key="logistics_search")
             with f_col2:
-                status_filter = st.selectbox("Filter RSVP Status:", ["All Guests", "Confirmed Only (✅)", "Pending Only (⏳)", "Declined (❌)"], key="logistics_status_f")
+                status_filter = st.selectbox("Filter RSVP Status:", ["All Guests", "Confirmed Only (✅)", "Maybe / Tentative (🤔)", "Pending Only (⏳)", "Declined (❌)"], key="logistics_status_f")
             with f_col3:
                 travel_filter = st.selectbox("Filter Travel Mode:", ["All Travel Modes", "✈️ Flight Only", "🚆 Train Only"], key="logistics_travel_f")
 
             rows = []
             for g in db["guests"]:
                 is_att = g.get("attending")
-                status_str = "✅ Confirmed" if is_att == "yes" else ("❌ Declined" if is_att == "no" else "⏳ Pending")
+                status_str = "✅ Confirmed" if is_att == "yes" else ("🤔 Maybe" if is_att == "maybe" else ("❌ Declined" if is_att == "no" else "⏳ Pending"))
 
                 # Filter checks
                 if search_query:
@@ -755,6 +778,8 @@ else:
                     if q not in g.get("full_name", "").lower() and q not in g.get("phone", ""):
                         continue
                 if status_filter == "Confirmed Only (✅)" and is_att != "yes":
+                    continue
+                if status_filter == "Maybe / Tentative (🤔)" and is_att != "maybe":
                     continue
                 if status_filter == "Pending Only (⏳)" and is_att is not None:
                     continue
@@ -770,11 +795,11 @@ else:
                         "Guest Name": g.get("full_name", ""),
                         "Mobile": g.get("phone", ""),
                         "RSVP Status": status_str,
-                        "Headcount": g.get("guest_count", 0) if is_att == "yes" else 0,
+                        "Headcount": g.get("guest_count", 0) if is_att in ("yes", "maybe") else 0,
                         "Travel Mode & Details": g.get("transit_hub", ""),
                         "Arrival Date": g.get("arrival_date", ""),
                         "Arrival Time": g.get("arrival_time", ""),
-                        "Additional Note": g.get("travel_mode_detail", ""),
+                        "Special Requests / Travel Note": g.get("travel_mode_detail", ""),
                         "Wishes for Groom": g.get("groom_demand", ""),
                         "Submitted At": g.get("submitted_at", "Not yet responded"),
                     }
@@ -967,7 +992,7 @@ else:
         if db["guests"]:
             for idx, g in enumerate(db["guests"]):
                 wa_url = build_whatsapp_url(db, g)
-                status_icon = "✅ Confirmed" if g.get("attending") == "yes" else ("❌ Declined" if g.get("attending") == "no" else "⏳ Pending")
+                status_icon = "✅ Confirmed" if g.get("attending") == "yes" else ("🤔 Maybe" if g.get("attending") == "maybe" else ("❌ Declined" if g.get("attending") == "no" else "⏳ Pending"))
                 col_name, col_phone, col_status, col_btn, col_del = st.columns([2.5, 1.8, 1.5, 2.5, 0.8])
                 with col_name:
                     st.write(f"**{g.get('full_name')}**")
