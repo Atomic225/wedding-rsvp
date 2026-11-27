@@ -157,6 +157,11 @@ def empty_db() -> dict:
             },
         ],
         "guests": [],
+        "contacts": [
+            {"name": "Shubham", "role": "Guest Relations", "phone": "+919229247588"},
+            {"name": "Jayant", "role": "Guest Relations", "phone": "+917681855882"},
+            {"name": "Rajdeep Da", "role": "Guest Relations Manager", "phone": "+919051403062"},
+        ],
     }
 
 
@@ -202,6 +207,8 @@ def _merge_defaults(data: dict) -> dict:
     base["stay"].update(data.get("stay", {}))
     base["events"] = data.get("events", base["events"])
     base["guests"] = data.get("guests", [])
+    if "contacts" in data:
+        base["contacts"] = data["contacts"]
     return base
 
 
@@ -592,7 +599,6 @@ if mode == "guest":
 
     st.markdown("<br>", unsafe_allow_html=True)
     submitted = st.button("💌 Submit My RSVP", type="primary", use_container_width=True, key="submit_rsvp_btn")
-
     if submitted:
         cleaned_p = clean_phone(g_phone)
         if not g_name.strip() or len(cleaned_p) < 7:
@@ -655,6 +661,54 @@ if mode == "guest":
                 )
             else:
                 st.info("🤍 Thank you for letting us know! We will miss celebrating with you.")
+
+    # ── Getting There: Train Info ──────────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(
+        """
+        <div style="background:#FFF8E1; border:1px solid #FFD54F; border-left:5px solid #F59E0B;
+                    border-radius:12px; padding:1rem 1.3rem; margin-bottom:0.6rem;">
+          <div style="font-weight:800; color:#92400E; font-size:1rem; margin-bottom:4px;">
+            🚆 Arriving by Train to Rishu's Home (Bhagalpur)?
+          </div>
+          <div style="color:#78350F; font-size:0.93rem; line-height:1.6;">
+            Get off at <b>Pirpainti Station</b> &nbsp;•&nbsp; Station Code: <b>PPT</b><br>
+            It is the nearest railway station to the Groom's residence.
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # ── Guest Relations Contacts ───────────────────────────────────────────
+    contacts = db.get("contacts", [])
+    if contacts:
+        st.markdown("<br>", unsafe_allow_html=True)
+        st.markdown("### 📞 For Any Queries or Requests")
+        st.caption("Our guest relations team is here to help you with any questions or special needs.")
+        contact_cols = st.columns(len(contacts))
+        for ci, (col, contact) in enumerate(zip(contact_cols, contacts)):
+            with col:
+                phone_raw = contact.get("phone", "")
+                phone_digits = "".join(c for c in phone_raw if c.isdigit())
+                wa_link = f"https://wa.me/{phone_digits}" if phone_digits else "#"
+                st.markdown(
+                    f"""
+                    <div style="background:#FFFFFF; border:1px solid #F1E5D1; border-top:4px solid #7C1D30;
+                                border-radius:14px; padding:1.1rem; text-align:center; box-shadow:0 3px 10px rgba(124,29,48,0.07);">
+                      <div style="font-size:1.6rem;">{'👑' if 'Manager' in contact.get('role','') else '🙋'}</div>
+                      <div style="font-weight:800; color:#1F191A; margin-top:4px;">{contact.get('name','')}</div>
+                      <div style="font-size:0.8rem; color:#7C1D30; font-weight:600; text-transform:uppercase; letter-spacing:0.05em;">{contact.get('role','')}</div>
+                      <div style="margin-top:8px;">
+                        <a href="tel:{phone_raw}" style="color:#44403C; font-size:0.9rem; text-decoration:none;">{phone_raw}</a>
+                      </div>
+                      <div style="margin-top:8px;">
+                        <a href="{wa_link}" target="_blank" class="wa-btn" style="font-size:0.82rem; padding:0.4rem 0.9rem;">💬 WhatsApp</a>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
 
 # ===========================================================================
@@ -926,6 +980,53 @@ else:
                     """,
                     unsafe_allow_html=True,
                 )
+
+        # ── Guest Relations Contacts (Admin Editable) ──────────────────────
+        st.markdown("---")
+        st.markdown("##### 📞 Guest Relations Contacts (Shown on Guest Portal)")
+        st.caption("Add, edit, or remove contacts below. Changes are saved and shown to all guests immediately.")
+
+        cur_contacts = db.get("contacts", [])
+        # Ensure it's a fresh copy for editing
+        if "contacts_edit" not in st.session_state or st.session_state.get("contacts_reset"):
+            st.session_state.contacts_edit = [dict(c) for c in cur_contacts]
+            st.session_state.contacts_reset = False
+
+        # Render editable rows
+        for ci, contact in enumerate(st.session_state.contacts_edit):
+            cc1, cc2, cc3, cc4 = st.columns([2, 2.5, 2, 0.6])
+            with cc1:
+                st.session_state.contacts_edit[ci]["name"] = st.text_input(
+                    "Name", value=contact.get("name", ""), key=f"ct_name_{ci}", label_visibility="collapsed",
+                    placeholder="Contact Name"
+                )
+            with cc2:
+                st.session_state.contacts_edit[ci]["role"] = st.text_input(
+                    "Role", value=contact.get("role", ""), key=f"ct_role_{ci}", label_visibility="collapsed",
+                    placeholder="Role e.g. Guest Relations"
+                )
+            with cc3:
+                st.session_state.contacts_edit[ci]["phone"] = st.text_input(
+                    "Phone", value=contact.get("phone", ""), key=f"ct_phone_{ci}", label_visibility="collapsed",
+                    placeholder="+91XXXXXXXXXX"
+                )
+            with cc4:
+                if st.button("🗑️", key=f"del_ct_{ci}", help="Remove this contact"):
+                    st.session_state.contacts_edit.pop(ci)
+                    st.rerun()
+
+        col_add, col_save = st.columns([1, 2])
+        with col_add:
+            if st.button("➕ Add Contact"):
+                st.session_state.contacts_edit.append({"name": "", "role": "", "phone": ""})
+                st.rerun()
+        with col_save:
+            if st.button("💾 Save Contacts", type="primary"):
+                db["contacts"] = [c for c in st.session_state.contacts_edit if c.get("name") or c.get("phone")]
+                save_db(db)
+                st.session_state.contacts_reset = True
+                st.success("✅ Contacts updated and live on guest portal!")
+                st.rerun()
 
     # ---------------- TAB 3: GUEST LIST & 1-CLICK WHATSAPP ----------------
     with tab_whatsapp:

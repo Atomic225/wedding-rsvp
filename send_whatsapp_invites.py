@@ -4,7 +4,7 @@ Bulletproof Local WhatsApp Automated Invite Sender for Wedding RSVP
 -------------------------------------------------------------------
 Reads pending guests from data/wedding_data.json (or fetches from GitHub),
 opens WhatsApp Web via Playwright with a persistent browser profile (scan QR once),
-dispatches personalized wedding invites with 4-7s human jitter delay, handles
+dispatches personalized wedding invites with ~15 min human jitter delay (840–960s), handles
 invalid numbers gracefully, and saves progress after every single guest.
 
 Usage:
@@ -276,7 +276,7 @@ def wait_for_whatsapp_login(page: Any, timeout_sec: int = 300) -> bool:
     return False
 
 
-def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec: int = 60) -> Tuple[str, str]:
+def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec: int = 90) -> Tuple[str, str]:
     """
     Navigate to WhatsApp Web send URL for one recipient, detect invalid number modal,
     types the message if not pre-filled, and presses Send / Enter.
@@ -296,12 +296,24 @@ def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec
         'span[data-icon="send"]',
         'span[data-icon="wds-ic-send-filled"]',
         'footer button:has(span[data-icon="send"])',
+        # Newer WhatsApp Web selectors (2025+)
+        'button[aria-label="Send"][class*="send"]',
+        'div[data-tab="11"] button',
+        '[data-testid="send"]',
+        'button:has([data-icon="send"])',
+        'button:has([data-icon="wds-ic-send-filled"])',
     ]
     compose_selectors = [
+        # Newer WhatsApp Web (2025+) — data-tab="10" became "11" or dropped
+        'div[contenteditable="true"][role="textbox"][data-tab="10"]',
+        'div[contenteditable="true"][role="textbox"][data-tab="11"]',
+        'div[contenteditable="true"][role="textbox"]',
         'footer div[contenteditable="true"][role="textbox"]',
         'footer div[contenteditable="true"]',
         'div[contenteditable="true"][data-tab="10"]',
-        'div[contenteditable="true"][role="textbox"]',
+        # Generic fallbacks
+        'div[contenteditable="true"]',
+        'p.selectable-text[contenteditable="true"]',
     ]
 
     deadline = time.time() + chat_timeout_sec
@@ -379,7 +391,7 @@ def send_single_message(page: Any, wa_phone: str, message: str, chat_timeout_sec
 
         time.sleep(1.0)
 
-    return "error", f"Chat or compose box did not load within {chat_timeout_sec}s"
+    return "error", f"Chat/Send button did not appear within {chat_timeout_sec}s"
 
 
 # ---------------------------------------------------------------------------
@@ -395,8 +407,8 @@ def main() -> None:
     parser.add_argument("--profile", type=Path, default=DEFAULT_PROFILE_DIR, help="Persistent browser profile folder")
     parser.add_argument("--base-url", type=str, default=DEFAULT_BASE_URL, help="Hosted Streamlit RSVP app URL")
     parser.add_argument("--country-code", type=str, default=DEFAULT_COUNTRY_CODE, help="Default country code (e.g. 91)")
-    parser.add_argument("--min-delay", type=float, default=4.0, help="Minimum jitter sleep between messages (seconds)")
-    parser.add_argument("--max-delay", type=float, default=7.0, help="Maximum jitter sleep between messages (seconds)")
+    parser.add_argument("--min-delay", type=float, default=840.0, help="Minimum jitter sleep between messages (seconds). Default: 840s (~14 min)")
+    parser.add_argument("--max-delay", type=float, default=960.0, help="Maximum jitter sleep between messages (seconds). Default: 960s (~16 min)")
     parser.add_argument("--limit", type=int, default=None, help="Optional max number of messages to send in this run")
     parser.add_argument("--dry-run", action="store_true", help="Print messages & recipients without opening WhatsApp")
     parser.add_argument("--fetch-github", action="store_true", help="Fetch latest data/wedding_data.json from GitHub first")

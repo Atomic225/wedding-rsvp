@@ -156,5 +156,22 @@
       "special_demand": "",
       "submitted_at": ""
     }
+  ],
+  "contacts": [
+    {
+      "name": "Shubham",
+      "role": "Guest Relations",
+      "phone": "+919229247588"
+    },
+    {
+      "name": "Jayant",
+      "role": "Guest Relations",
+      "phone": "+917681855882"
+    },
+    {
+      "name": "Rajdeep Da",
+      "role": "Guest Relations Manager",
+      "phone": "+919051403062"
+    }
   ]
 }
