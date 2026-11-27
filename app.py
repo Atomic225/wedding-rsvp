@@ -217,7 +217,7 @@ def extract_first_name(full_name: str) -> str:
 
 
 def build_invite_link(db: dict, guest: dict) -> str:
-    base = (db["settings"].get("base_url") or "https://your-app.streamlit.app").rstrip("/")
+    base = (db["settings"].get("base_url") or "https://atomic225-wedding-rsvp-app-56q5q9.streamlit.app").rstrip("/")
     return f"{base}/?guest={quote(guest.get('phone') or guest.get('id', ''))}"
 
 
