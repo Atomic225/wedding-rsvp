@@ -456,15 +456,15 @@
       "first_name": "Niraj",
       "phone": "7439427651",
       "wa_sent": true,
-      "attending": null,
-      "guest_count": 1,
+      "attending": "no",
+      "guest_count": 0,
       "transit_hub": "",
       "arrival_date": "",
       "arrival_time": "",
       "pickup_coordination": "",
       "travel_mode_detail": "",
       "groom_demand": "",
-      "submitted_at": "",
+      "submitted_at": "28 Nov, 07:00 AM",
       "wa_status": "sent",
       "sent_at": "2026-11-28 09:21:47"
     }
